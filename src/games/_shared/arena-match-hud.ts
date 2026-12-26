@@ -11,7 +11,7 @@
 import './arena-t6-tokens.css';
 import './arena-t6.css';
 
-import { i18nT, i18nDictReady, onI18nChange } from './i18n-t';
+import { i18nT, i18nLang, i18nDictReady, onI18nChange } from './i18n-t';
 import { exitMatchToLobby } from './match-guard';
 import { sfxOn } from '../../shared/sfx';
 import { arenaIcon, type ArenaIconName } from './arena-t6-icons';
@@ -26,6 +26,8 @@ import {
   shouldInterceptEscape,
   trapTabTargetIndex,
 } from './arena-t6-core';
+import { canUseArenaFullscreen, toggleArenaFullscreen, canUseHaptics, isHapticsEnabled, setHapticsEnabled, hapticTick, getCapabilityStrings } from './arena-capabilities';
+import { initPwaInstallNudge } from './pwa-install-nudge';
 
 export type ArenaGameId = 'g24' | 's9' | 's6' | 's4' | 'ep';
 
@@ -76,6 +78,10 @@ function makeButton(cls: string, label: string): HTMLButtonElement {
   b.className = cls;
   if (label) b.setAttribute('aria-label', label);
   return b;
+}
+
+function resolveHudLang(): string {
+  try { return i18nLang() || document.documentElement.lang || 'en'; } catch { return 'en'; }
 }
 
 export function initArenaMatchHud(cfg: ArenaMatchHudConfig): void {
@@ -224,14 +230,10 @@ export function initArenaMatchHud(cfg: ArenaMatchHudConfig): void {
   let sheetCloseBtn: HTMLButtonElement | null = null;
   let lastFocusBeforeSheet: HTMLElement | null = null;
 
-  const rowRefs: Partial<Record<'sound' | 'motion' | 'new' | 'hint' | 'answer' | 'fullscreen' | 'leave', HTMLButtonElement>> = {};
+  const rowRefs: Partial<Record<'sound' | 'motion' | 'haptics' | 'new' | 'hint' | 'answer' | 'fullscreen' | 'leave', HTMLButtonElement>> = {};
   const labelRefs: Record<string, HTMLElement> = {};
 
-  const canUseFullscreen = (): boolean => {
-    try {
-      return Boolean(document.fullscreenEnabled) && typeof document.documentElement.requestFullscreen === 'function';
-    } catch { return false; }
-  };
+  const canUseFullscreen = (): boolean => canUseArenaFullscreen(document);
 
   const buildRow = (
     key: keyof typeof rowRefs,
@@ -335,10 +337,24 @@ export function initArenaMatchHud(cfg: ArenaMatchHudConfig): void {
     if (canUseFullscreen()) {
       const fsRow = buildRow('fullscreen', 'fullscreen', 'mg.arena_fullscreen', 'action');
       fsRow.addEventListener('click', () => {
-        closeSheet(false);
-        toggleFullscreen();
+        toggleArenaFullscreen(document);
+        window.setTimeout(() => refreshSheet(), 0);
       });
       list.append(fsRow);
+    }
+    if (canUseHaptics(window)) {
+      const hRow = buildRow('haptics', 'haptics', '', 'switch');
+      const lbl = labelRefs.haptics;
+      if (lbl) { try { delete lbl.dataset.i18n; } catch { lbl.dataset.i18n = ''; } }
+      hRow.addEventListener('click', () => {
+        const next = !isHapticsEnabled(window);
+        setHapticsEnabled(window, next);
+        if (next) hapticTick(window, 12, document);
+        refreshSwitchRow('haptics');
+        refreshHapticsLabel();
+      });
+      refreshHapticsLabel();
+      list.append(hRow);
     }
     list.append(leaveRow);
 
@@ -357,30 +373,30 @@ export function initArenaMatchHud(cfg: ArenaMatchHudConfig): void {
     if (ok && src) src.click();
   };
 
-  const toggleFullscreen = (): void => {
-    try {
-      if (document.fullscreenElement) {
-        void document.exitFullscreen().catch(() => undefined);
-      } else {
-        void document.documentElement.requestFullscreen().catch(() => undefined);
-      }
-    } catch { /* 不支持时静默 */ }
-  };
+
   document.addEventListener('fullscreenchange', () => refreshSheet());
 
-  const refreshSwitchRow = (which: 'sound' | 'motion'): void => {
+  const refreshSwitchRow = (which: 'sound' | 'motion' | 'haptics'): void => {
     const row = rowRefs[which];
     if (!row) return;
-    const checked = which === 'sound' ? sfxOn() : root.dataset.motion === 'reduced';
+    const checked = which === 'sound' ? sfxOn() : (which === 'haptics' ? isHapticsEnabled(window) : root.dataset.motion === 'reduced');
     if (row.getAttribute('aria-checked') !== String(checked)) {
       row.setAttribute('aria-checked', String(checked));
     }
+  };
+
+  const refreshHapticsLabel = (): void => {
+    const node = labelRefs.haptics;
+    if (!node || node.dataset.i18n) return;
+    node.textContent = getCapabilityStrings(resolveHudLang()).haptics;
   };
 
   const refreshSheet = (): void => {
     if (!sheetRoot || sheetRoot.hidden) return;
     refreshSwitchRow('sound');
     refreshSwitchRow('motion');
+    refreshSwitchRow('haptics');
+    refreshHapticsLabel();
     const sources: Array<['new' | 'hint' | 'answer', string]> = [
       ['new', '#newBtn'],
       ['hint', '#hintBtn'],
@@ -602,6 +618,7 @@ export function initArenaMatchHud(cfg: ArenaMatchHudConfig): void {
   }
   syncMatchState();
   window.setTimeout(syncMatchState, 800);
+  try { initPwaInstallNudge({ win: window, doc: document, variant: 'light' }); } catch { /* noop */ }
 
   onI18nChange(() => {
     if (!i18nDictReady()) return;
@@ -614,6 +631,7 @@ export function initArenaMatchHud(cfg: ArenaMatchHudConfig): void {
       node.textContent = i18nT(node.dataset.i18n);
     }
     syncSoundUi();
+    refreshHapticsLabel();
     updateHudSub();
   });
 
