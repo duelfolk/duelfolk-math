@@ -398,6 +398,8 @@ export function initPwaInstallNudge(opts: PwaInstallNudgeOptions = {}): PwaInsta
     scheduled = true;
     Promise.resolve().then(() => {
       scheduled = false;
+      // 真实结算由 DOM 变化自动触发：此处必须同步累计 completedGames，否则初装 0 局后仅靠 Observer 永不展示
+      try { if (resolveHost(doc)) completedGames = Math.max(completedGames, 1); } catch { /* noop */ }
       refresh();
     });
   };
