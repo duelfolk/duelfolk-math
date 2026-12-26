@@ -122,3 +122,9 @@ test('T9 N 文案区分 beforeinstallprompt 两路与 iOS 提示且无 emoji', (
   }
   assert.equal(getCapabilityStrings('de').haptics.length > 3, true);
 });
+
+test('T9 N 热修契约：syncTexts 幂等写入且 Observer 忽略横幅内部 mutation', () => {
+  const src = fs.readFileSync(path.resolve('src/games/_shared/pwa-install-nudge.ts'), 'utf8');
+  assert.ok(src.includes('if (msgEl.textContent !== copy.message) msgEl.textContent = copy.message;'));
+  assert.ok(src.includes('b.contains(r.target)'));
+});

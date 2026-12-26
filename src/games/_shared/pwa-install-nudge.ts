@@ -299,9 +299,9 @@ export function initPwaInstallNudge(opts: PwaInstallNudgeOptions = {}): PwaInsta
     if (!banner || !msgEl) return;
     const canPrompt = Boolean(deferred);
     const copy = getInstallNudgeCopy(currentLang(), canPrompt, isIosDevice(win.navigator));
-    msgEl.textContent = copy.message;
-    banner.setAttribute('aria-label', copy.regionLabel);
-    if (installBtn) installBtn.textContent = copy.actionLabel;
+    if (msgEl.textContent !== copy.message) msgEl.textContent = copy.message;
+    if (banner.getAttribute('aria-label') !== copy.regionLabel) banner.setAttribute('aria-label', copy.regionLabel);
+    if (installBtn && installBtn.textContent !== copy.actionLabel) installBtn.textContent = copy.actionLabel;
   };
 
   const runInstall = async (): Promise<void> => {
@@ -421,7 +421,11 @@ export function initPwaInstallNudge(opts: PwaInstallNudgeOptions = {}): PwaInsta
 
   let observer: MutationObserver | null = null;
   try {
-    observer = new MutationObserver(schedule);
+    const MO = (win as unknown as { MutationObserver?: typeof MutationObserver }).MutationObserver || MutationObserver;
+    observer = new MO((records) => {
+      const b = banner; if (b && records.length > 0 && records.every((r) => r.target && (r.target === b || b.contains(r.target)))) return;
+      schedule();
+    });
     observer.observe(doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
   } catch { observer = null; }
 
