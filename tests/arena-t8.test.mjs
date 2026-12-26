@@ -78,7 +78,9 @@ test('T8 N VT 白名单仅首页与 5 大厅稳定路径，排除对局参数与
     assert.equal(isViewTransitionPath('/games/sudoku/lobby/', q), false, q);
   }
   const doc = fakeDoc({ inMatch: true });
-  assert.equal(initViewTransitions(fakeWin('/games/sudoku/lobby/'), doc), false);
+  const nonWlInit = fakeWin('/games/sudoku/lobby/');
+  assert.equal(initViewTransitions(nonWlInit, doc), false);
+  assert.ok((nonWlInit._handlers.unhandledrejection || []).length === 1, '非稳定 DOM/非白名单 query 页仍挂精准 rejection 守卫');
 });
 
 test('T8 N VT 命名唯一、pageswap 对局目的页 skip、bfcache/低动效清理', async () => {
