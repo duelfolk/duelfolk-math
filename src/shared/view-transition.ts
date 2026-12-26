@@ -175,7 +175,7 @@ export function handlePageReveal(ev: VTEventLike, win: Window, doc: Document): v
   const vt = ev ? ev.viewTransition : null;
   if (!vt) return;
   settleCleanup(vt, doc);
-  if (!isViewTransitionPath(win.location.pathname, win.location.search) || !isStableLobbyDom(doc)) return;
+  if (!isViewTransitionPath(win.location.pathname, win.location.search) || !isStableLobbyDom(doc)) { safeSkip(vt); return; }
   if (isReducedMotion(doc, win)) { safeSkip(vt); return; }
   assignViewTransitionNames(doc, win);
 }
@@ -201,8 +201,7 @@ export function initViewTransitions(win?: Window, doc?: Document): boolean {
   const w = (win || (typeof window !== 'undefined' ? window : null)) as WindowWithFlag | null;
   const d = doc || (typeof document !== 'undefined' ? document : null);
   if (!w || !d) return false;
-  if (w.__ndT8ViewTransitionWired) return true;
-  if (!isViewTransitionPath(w.location.pathname, w.location.search) || !isStableLobbyDom(d)) return false;
+  if (w.__ndT8ViewTransitionWired) return isViewTransitionPath(w.location.pathname, w.location.search) && isStableLobbyDom(d);
 
   w.addEventListener('pageswap', (ev) => handlePageSwap(ev as unknown as VTEventLike, w, d));
   w.addEventListener('pagereveal', (ev) => handlePageReveal(ev as unknown as VTEventLike, w, d));
@@ -210,5 +209,5 @@ export function initViewTransitions(win?: Window, doc?: Document): boolean {
   w.addEventListener('reveal', () => clearViewTransitionNames(d));
   w.addEventListener('unhandledrejection', onUnhandledRejection);
   w.__ndT8ViewTransitionWired = true;
-  return true;
+  return isViewTransitionPath(w.location.pathname, w.location.search) && isStableLobbyDom(d);
 }
