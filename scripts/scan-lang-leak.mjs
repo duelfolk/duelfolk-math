@@ -34,7 +34,6 @@ const ALLOW = {
   'site.name_math': '站点品牌名',
   'site.name_memory': '站点品牌名',
   'site.title': '站点品牌名',
-  'nav.g_title': '站点品牌名（含 HTML 骨架）',
   'sudoku.meta_title': '站点品牌名',
   'mp.mp_daily_foot_home': '站点域名',
   'mp.mp_me_foot_home': '站点域名',

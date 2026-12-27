@@ -93,7 +93,7 @@ function cdpGet(path) {
   // ── 在页面内跑的主探针（一次 evaluate 拿全部数据） ──
   const PROBE = `(async () => {
     // ALLOW：经人工核验「本就该保持原样」的字符串。
-    //  - 品牌名（含 logo 拆出来的 "Duel" 片段，如 nav.g_title 的 Board<span>Duel</span>）
+    //  - 品牌名（含 logo 拆出来的 "Duel" 片段，如品牌标题文本片段）
     //  - 语言自称、域名、赛制缩写
     //  - "SOON"：Coin Shop 的状态徽标，六个语言词典里都写 SOON，属既定文案
     const ALLOW = new Set(['NumeriDuel','MathDuel','BoardDuel','MemoryDuel','Duel','Elo','UTC','Shanghai',

@@ -130,3 +130,151 @@ export const ADDITIONS = {
     },
   },
 };
+
+// E1-04：chrome 按钮词条去 emoji/图形前缀修订（供 check-i18n-replay 从 HEAD 基线完整重放）
+const E104_CHROME_REVISIONS = {
+  "en": {
+    "difficulty": {
+      "standard": "Standard"
+    },
+    "sudoku": {
+      "btn_hint": "Hint"
+    },
+    "mp": {
+      "mp_ws_btn_new": "New set"
+    },
+    "mg": {
+      "shared_new_grid": "New Grid",
+      "shared_new_deal": "New Deal",
+      "shared_enter_competition": "Enter Competition",
+      "shared_create_competition": "Create Competition",
+      "shared_copy_invite": "Copy Invite Link",
+      "shared_start_competition_2": "Start Competition (2+ players)",
+      "shared_copy": "Copy",
+      "shared_save_image": "Save Image",
+      "shared_share_wechat": "Share",
+      "shared_undo": "Undo"
+    }
+  },
+  "zh": {
+    "difficulty": {
+      "standard": "标准"
+    },
+    "sudoku": {
+      "btn_hint": "提示"
+    },
+    "mp": {
+      "mp_ws_btn_new": "新一组"
+    },
+    "mg": {
+      "shared_new_grid": "新盘",
+      "shared_new_deal": "新发牌",
+      "shared_enter_competition": "进入竞赛",
+      "shared_create_competition": "创建竞赛",
+      "shared_copy_invite": "复制邀请链接",
+      "shared_start_competition_2": "开始竞赛（2+ 玩家）",
+      "shared_copy": "复制",
+      "shared_save_image": "保存图片",
+      "shared_share_wechat": "分享",
+      "shared_undo": "撤销"
+    }
+  },
+  "ja": {
+    "difficulty": {
+      "standard": "標準"
+    },
+    "sudoku": {
+      "btn_hint": "ヒント"
+    },
+    "mp": {
+      "mp_ws_btn_new": "新しいセット"
+    },
+    "mg": {
+      "shared_new_grid": "新しい盤",
+      "shared_new_deal": "新しい手札",
+      "shared_enter_competition": "コンペに参加",
+      "shared_create_competition": "コンペを作成",
+      "shared_copy_invite": "招待リンクをコピー",
+      "shared_start_competition_2": "開始（2名以上）",
+      "shared_copy": "コピー",
+      "shared_save_image": "画像を保存",
+      "shared_share_wechat": "共有",
+      "shared_undo": "元に戻す"
+    }
+  },
+  "es": {
+    "difficulty": {
+      "standard": "Estándar"
+    },
+    "sudoku": {
+      "btn_hint": "Pista"
+    },
+    "mp": {
+      "mp_ws_btn_new": "Nuevo set"
+    },
+    "mg": {
+      "shared_new_grid": "Nueva cuadrícula",
+      "shared_new_deal": "Nueva mano",
+      "shared_enter_competition": "Entrar a competición",
+      "shared_create_competition": "Crear competición",
+      "shared_copy_invite": "Copiar enlace",
+      "shared_start_competition_2": "Empezar (2+ jugadores)",
+      "shared_copy": "Copiar",
+      "shared_save_image": "Guardar imagen",
+      "shared_share_wechat": "Compartir",
+      "shared_undo": "Deshacer",
+      "shared_clear": "Borrar"
+    }
+  },
+  "fr": {
+    "difficulty": {
+      "standard": "Standard"
+    },
+    "sudoku": {
+      "btn_hint": "Indice"
+    },
+    "mp": {
+      "mp_ws_btn_new": "Nouveau set"
+    },
+    "mg": {
+      "shared_new_grid": "Nouvelle grille",
+      "shared_new_deal": "Nouvelle donne",
+      "shared_enter_competition": "Rejoindre la compétition",
+      "shared_create_competition": "Créer la compétition",
+      "shared_copy_invite": "Copier le lien d’invitation",
+      "shared_start_competition_2": "Démarrer (2+ joueurs)",
+      "shared_copy": "Copier",
+      "shared_save_image": "Enregistrer l’image",
+      "shared_share_wechat": "Partager",
+      "shared_undo": "Annuler"
+    }
+  },
+  "de": {
+    "difficulty": {
+      "standard": "Standard"
+    },
+    "sudoku": {
+      "btn_hint": "Tipp"
+    },
+    "mp": {
+      "mp_ws_btn_new": "Neues Set"
+    },
+    "mg": {
+      "shared_new_grid": "Neues Gitter",
+      "shared_new_deal": "Neue Karten",
+      "shared_enter_competition": "Wettbewerb betreten",
+      "shared_create_competition": "Wettbewerb erstellen",
+      "shared_copy_invite": "Einladungslink kopieren",
+      "shared_start_competition_2": "Starten (2+ Spieler)",
+      "shared_copy": "Kopieren",
+      "shared_save_image": "Bild speichern",
+      "shared_share_wechat": "Teilen",
+      "shared_undo": "Rückgängig"
+    }
+  }
+};
+for (const lang of Object.keys(E104_CHROME_REVISIONS)) {
+  for (const [ns, kv] of Object.entries(E104_CHROME_REVISIONS[lang])) {
+    ADDITIONS[lang][ns] = Object.assign(ADDITIONS[lang][ns] || {}, kv);
+  }
+}
