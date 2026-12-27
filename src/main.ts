@@ -7,6 +7,7 @@
  */
 import '@tri-sites/design-system/styles';
 import './styles/home-redesign.css';
+import './styles/matrix-discovery.css';
 import { renderHomeV2 } from './pages/home-redesign';
 import { registerSW } from './pwa';
 

@@ -223,6 +223,15 @@ function miniNavItem(active: boolean, href: string, cvId: string, label: string,
   </a>`;
 }
 
+function matrixDrawerHtml(): string {
+  return "<div class=\"nav-group mx-drawer-label\" data-mx-drawer-group data-i18n=\"brand.explore_more\">Explore More</div>\n    <a class=\"nav-item mx-drawer-link mx-drawer-board\" data-mx-link=\"board\" data-mx-drawer-link=\"board\" data-mx-source=\"numeriduel.com\" href=\"https://www.boardduel.com/?utm_source=numeriduel.com&amp;utm_medium=cross_site&amp;utm_campaign=arena_discovery&amp;lang=en\" rel=\"noopener\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 20h12M7 17h10l-1-4c2-1 3-3 3-5 0-2-2-4-4-4l-1-2-2 2c-2 1-4 3-4 6 0 2 1 3 1 3l-1 4z\"/></svg><label style=\"cursor:inherit\">BoardDuel</label></a>\n    <a class=\"nav-item mx-drawer-link mx-drawer-memory\" data-mx-link=\"memory\" data-mx-drawer-link=\"memory\" data-mx-source=\"numeriduel.com\" href=\"https://www.memoryduel.com/?utm_source=numeriduel.com&amp;utm_medium=cross_site&amp;utm_campaign=arena_discovery&amp;lang=en\" rel=\"noopener\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M13 2 5 14h6l-1 8 9-12h-6l1-8z\"/></svg><label style=\"cursor:inherit\">MemoryDuel</label></a>";
+}
+
+function matrixStripHtml(titleId: string): string {
+  const base = "<section class=\"mx-strip\" data-mx-strip aria-labelledby=\"__TITLE_ID__\">\n    <div class=\"mx-head\"><span class=\"mx-eyebrow\" data-i18n=\"brand.explore_more\">Explore More</span><h2 class=\"mx-title\" id=\"__TITLE_ID__\" data-i18n=\"math_home.f_family\">Explore the Duel family</h2></div>\n    <div class=\"mx-grid\">\n        <a class=\"mx-card mx-card-board\" data-mx-link=\"board\" data-mx-source=\"numeriduel.com\" href=\"https://www.boardduel.com/?utm_source=numeriduel.com&amp;utm_medium=cross_site&amp;utm_campaign=arena_discovery&amp;lang=en\" rel=\"noopener\">\n          <span class=\"mx-thumb\" aria-hidden=\"true\"><img src=\"/assets/matrix/boardduel-poster.svg\" alt=\"\" width=\"96\" height=\"120\" loading=\"eager\" decoding=\"async\"><span class=\"mx-badge\" style=\"background:#2FC4C9\"></span></span>\n          <span class=\"mx-body\"><span class=\"mx-name\">BoardDuel</span><span class=\"mx-desc\" data-i18n=\"brand.board_desc\">Real-time board game battles</span><span class=\"mx-cta\"><span data-i18n=\"brand.explore_more\">Explore More</span><svg viewBox=\"0 0 24 24\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></span>\n        </a>\n        <a class=\"mx-card mx-card-memory\" data-mx-link=\"memory\" data-mx-source=\"numeriduel.com\" href=\"https://www.memoryduel.com/?utm_source=numeriduel.com&amp;utm_medium=cross_site&amp;utm_campaign=arena_discovery&amp;lang=en\" rel=\"noopener\">\n          <span class=\"mx-thumb\" aria-hidden=\"true\"><img src=\"/assets/matrix/memoryduel-poster.svg\" alt=\"\" width=\"96\" height=\"120\" loading=\"eager\" decoding=\"async\"><span class=\"mx-badge\" style=\"background:#8B5CF6\"></span></span>\n          <span class=\"mx-body\"><span class=\"mx-name\">MemoryDuel</span><span class=\"mx-desc\" data-i18n=\"brand.memory_desc\">Knowledge quiz battles</span><span class=\"mx-cta\"><span data-i18n=\"brand.explore_more\">Explore More</span><svg viewBox=\"0 0 24 24\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></span>\n        </a>\n    </div>\n  </section>";
+  return base.split("__TITLE_ID__").join(titleId);
+}
+
 function sidebarHtml(): string {
   // 当前激活：Home（首页）
   const home = navItem(true, '/',
@@ -274,6 +283,7 @@ function sidebarHtml(): string {
       </a>
       ${coinShop}
       ${gamesGroup}
+      ${matrixDrawerHtml()}
       ${helpGroup}
     </nav>
     <div class="nav-foot">
@@ -495,6 +505,8 @@ export function renderHomeV2(): void {
           <div class="wall-grid">${HOME_CARDS.map(cardHtml).join('')}</div>
         </div>
       </section>
+
+      ${matrixStripHtml('mxStripTitle')}
 
       <!-- Hero -->
       <section class="hero">
