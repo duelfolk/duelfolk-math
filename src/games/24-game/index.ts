@@ -244,6 +244,113 @@ let dealingAnim = false;
 let lastClickIndex = -1;
 let lastClickTimeout: number | null = null;
 
+
+/* ===================== E2-11：实时算式舞台（增量视图层） =====================
+ * 状态唯一来源仍是本模块的 formula / numbers / usedCardIndices / historyStack，
+ * 由 render() 统一出口调用，不反解析 DOM、不另起状态机、不默认泄露答案（只算用户已输入的算式值）。
+ */
+let exprStageEl: HTMLElement | null = null;
+let exprLastSig = '';
+
+function stageSafeEval(text: string): number | null {
+  try {
+    const f = normalize24(text);
+    if (!f || !/[0-9]/.test(f)) return null;
+    const r = safeEval(f);
+    if (typeof r !== 'number' || !Number.isFinite(r)) return null;
+    return r;
+  } catch {
+    return null;
+  }
+}
+
+function renderExpressionStage(): void {
+  const boardEl = $('board');
+  const padEl = $('pad');
+  if (!boardEl || !padEl) return;
+  let stage = exprStageEl && exprStageEl.isConnected ? exprStageEl : $('exprStage');
+  if (!stage) {
+    stage = document.createElement('div');
+    stage.id = 'exprStage';
+    stage.className = 'expr-stage';
+    stage.setAttribute('data-testid', 'expr-stage');
+    stage.innerHTML =
+      '<div class="expr-meta">' +
+        '<span class="expr-rem" data-role="expr-rem"></span>' +
+        '<span class="expr-undo-hint" data-role="expr-undo" aria-hidden="true">' +
+          '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h9.5a5.5 5.5 0 0 1 0 11H11"/></svg>' +
+          '<b data-role="expr-undo-n">0</b>' +
+        '</span>' +
+      '</div>' +
+      '<div class="expr-main" data-role="expr-main">' +
+        '<span class="expr-eq-wrap" data-role="expr-eq"></span>' +
+      '</div>';
+    const mainRow = stage.querySelector('.expr-main') as HTMLElement | null;
+    const eqWrap = stage.querySelector('[data-role="expr-eq"]');
+    // 原节点迁入舞台：formulaEl / resultEl 引用与 id/class 完全不变
+    if (mainRow) mainRow.insertBefore(formulaEl, eqWrap || null);
+    padEl.parentNode?.insertBefore(stage, padEl);
+    stage.appendChild(resultEl);
+    exprStageEl = stage;
+    exprLastSig = '';
+  }
+
+  const rem = Math.max(0, numbers.length - usedCardIndices.size);
+  const total = numbers.length || 4;
+  const undoN = historyStack.length;
+  const isCompleteTail = /[0-9)]$/.test(formula) && !endsWithOp(formula);
+  const rawVal = isCompleteTail ? stageSafeEval(formula) : null;
+  const valText = rawVal === null ? '= ?' : '= ' + (Math.round(rawVal * 100) / 100).toString();
+
+  // 与 checkAnswer 同源的 24 判定（仅用于高亮，不写分数、不改 resultEl）
+  let exact24 = false;
+  if (formula && rawVal !== null && Math.abs(rawVal - 24) < 0.0001) {
+    const fVals = ((normalize24(formula)).match(/[0-9]+/g) || []).map(Number);
+    if (fVals.length === numbers.length) {
+      const pool = numbers.slice();
+      let allMatch = true;
+      for (const v of fVals) {
+        const idx = pool.indexOf(v);
+        if (idx < 0) { allMatch = false; break; }
+        pool.splice(idx, 1);
+      }
+      exact24 = allMatch;
+    }
+  }
+
+  const prettyLen = prettyFormula(formula).length;
+  stage.dataset.len = prettyLen > 22 ? 'sm' : prettyLen > 13 ? 'md' : 'lg';
+  stage.dataset.state = formula ? 'active' : 'idle';
+  stage.classList.toggle('is-win', exact24);
+
+  const remEl = stage.querySelector('[data-role="expr-rem"]');
+  if (remEl) {
+    let pips = '';
+    for (let i = 0; i < total; i++) pips += '<i class="' + (i < rem ? 'on' : '') + '"></i>';
+    const html = pips + '<span class="expr-rem-n">' + rem + '/' + total + '</span>';
+    if (remEl.innerHTML !== html) remEl.innerHTML = html;
+  }
+  const undoWrap = stage.querySelector('[data-role="expr-undo"]') as HTMLElement | null;
+  if (undoWrap) undoWrap.classList.toggle('is-zero', undoN === 0);
+  const undoNum = stage.querySelector('[data-role="expr-undo-n"]');
+  if (undoNum && undoNum.textContent !== String(undoN)) undoNum.textContent = String(undoN);
+
+  const eqEl = stage.querySelector('[data-role="expr-eq"]');
+  if (eqEl && eqEl.textContent !== valText) eqEl.textContent = valText;
+
+  // 180ms 弹簧过渡：连续点牌取消上一次动画重触发；600ms 高亮复位 render 签名不变不重播
+  const sig = formula + '|' + valText + '|' + rem + '|' + undoN;
+  if (exprLastSig !== sig) {
+    const hadPrev = exprLastSig !== '';
+    exprLastSig = sig;
+    if (hadPrev) {
+      stage.classList.remove('expr-anim');
+      void stage.offsetWidth;
+      stage.classList.add('expr-anim');
+    }
+  }
+}
+
 function render(): void {
   const dealing = dealingAnim;
   dealingAnim = false;
@@ -286,6 +393,7 @@ function render(): void {
   document.querySelectorAll('#diffPick button').forEach((b) => {
     b.classList.toggle('active', (b as HTMLElement).dataset.d === difficulty);
   });
+  renderExpressionStage();
 }
 
 function computeUsedIndices(): void {
