@@ -716,3 +716,164 @@ body.arena.answer-revealed .formula { opacity: 0.5; font-style: italic; }
     background: rgba(30, 27, 75, 0.45);
   }
 }
+
+/* ════════════════════════════════════════════════════════════════════
+   E2-11：24 点实时算式舞台
+   ① 固定高度 120–160px（常规 148px，max-height:680px 矮屏紧凑 120px），选牌不改高度；
+   ② 覆盖 game-shell.css 的 .pad{margin-top:auto !important}，消除中部 auto 死区，
+      用 space-between 均分富余空间，任意连续裸露空白段 ≤80px 且不位移；
+   ③ 底部所有操作按钮高度 ≥44px、字号 ≥15px；保留 E1-04 的 Clear i18n 与内联 SVG。
+   ════════════════════════════════════════════════════════════════════ */
+.expr-stage {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+  height: 156px;
+  min-height: 156px;
+  max-height: 156px;
+  flex: 0 0 156px;
+  margin: 0 0 8px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--surface-raised, var(--surface));
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.expr-stage .expr-meta {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 18px; min-height: 18px; flex: 0 0 18px;
+  font-size: 12px; line-height: 1; color: var(--text-muted);
+}
+.expr-stage .expr-rem { display: inline-flex; align-items: center; gap: 5px; }
+.expr-stage .expr-rem i {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--border-strong, var(--border)); opacity: .45; display: inline-block;
+}
+.expr-stage .expr-rem i.on { background: var(--brand-600); opacity: 1; }
+.expr-stage .expr-rem .expr-rem-n {
+  margin-left: 3px; font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--text-muted);
+}
+.expr-stage .expr-undo-hint {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-family: var(--font-mono); font-size: 12px; color: var(--text-muted);
+}
+.expr-stage .expr-undo-hint.is-zero { opacity: .4; }
+.expr-stage .expr-undo-hint b { font-weight: 600; }
+.expr-stage .expr-main {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex: 1 1 auto; min-height: 0;
+  transform-origin: left center;
+  transition: transform 180ms cubic-bezier(.2,.8,.2,1), opacity 180ms cubic-bezier(.2,.8,.2,1);
+}
+.expr-stage #formula.formula {
+  order: 0; flex: 1 1 auto; min-width: 0; min-height: 0 !important;
+  margin: 0 !important; padding: 0 !important;
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+  font-size: 28px; line-height: 1.2; font-weight: 700;
+  color: var(--text-strong, #1e1b39) !important;
+  display: flex; flex-wrap: nowrap; align-items: center;
+  white-space: nowrap; overflow: hidden;
+}
+.expr-stage[data-len="md"] #formula.formula { font-size: 22px; }
+.expr-stage[data-len="sm"] #formula.formula { font-size: 17px; }
+.expr-stage #formula.formula .ph {
+  font-size: 13.5px; font-weight: 500; line-height: 1.3;
+  white-space: normal; color: var(--text-muted, #5b6079) !important;
+}
+.expr-stage #formula.formula .op { color: var(--brand-600); margin: 0 2px; }
+.expr-stage .expr-eq-wrap {
+  flex: 0 0 auto; font-family: var(--font-mono); font-weight: 700;
+  font-size: clamp(28px, 8vw, 34px); line-height: 1; letter-spacing: -0.02em;
+  color: var(--brand-600); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.expr-stage.is-win .expr-eq-wrap { color: var(--success-strong); }
+.expr-stage.is-win #formula.formula { border: 0 !important; box-shadow: none !important; color: var(--success-strong, #15803d) !important; }
+.expr-stage #result.result {
+  order: 5; flex: 0 0 18px; min-height: 18px !important; height: 18px; margin: 0 !important;
+  font-size: 12px !important; line-height: 18px;
+  color: var(--text-muted, #5b6079) !important; text-align: left !important;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.expr-stage #result.result.ok { color: var(--success-strong, #15803d) !important; }
+.expr-stage #result.result.bad { color: var(--danger-strong, #d92d20) !important; }
+@keyframes exprStageSpring {
+  0% { transform: translateY(3px) scale(0.975); opacity: 0.45; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+.expr-stage.expr-anim .expr-main {
+  animation: exprStageSpring 180ms cubic-bezier(.2,.8,.2,1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .expr-stage .expr-main { animation: none !important; transition: none !important; }
+}
+html[data-motion="reduced"] .expr-stage .expr-main {
+  animation: none !important; transition: none !important;
+}
+
+/* 对局沉浸态：牌 → 固定高度舞台 → 键盘 → 底部操作，均匀排布且无 auto 大空洞 */
+body.arena.in-match .board {
+  justify-content: space-between;
+}
+body.arena.in-match .board > .cards {
+  flex: 0 0 auto !important; order: 2; margin: 0 !important;
+}
+body.arena.in-match .board > .expr-stage {
+  display: flex;
+  order: 3; flex: 0 0 156px; height: 156px; min-height: 156px; max-height: 156px;
+  margin: 0 !important;
+}
+body.has-papergames-shell.in-match .board > .pad,
+body.arena.in-match .board > .pad {
+  order: 5; flex: 0 0 auto; margin-top: 0 !important; margin-bottom: 0 !important;
+}
+body.arena.in-match .board > .actions {
+  order: 6; margin-top: 0 !important; margin-bottom: 0 !important;
+}
+
+/* 底部按钮触控与字号收口（全部 ≥44px、≥15px） */
+body.arena.in-match .board .op-btn {
+  min-height: 48px; height: 48px; font-size: 1.3rem;
+}
+body.arena.in-match .board .op-btn.special {
+  min-height: 48px; height: 48px; font-size: 15px !important;
+}
+body.arena.in-match .board .op-btn.special svg { width: 20px; height: 20px; }
+body.arena.in-match .board #actions {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+}
+body.arena.in-match .board #actions .btn {
+  min-height: 44px !important; height: 50px; min-width: 0;
+  font-size: 15px !important; line-height: 1.2; padding: 4px 8px !important;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+}
+body.arena.in-match .board #actions .btn svg { width: 18px; height: 18px; margin-right: 0 !important; flex: none; }
+
+/* 高屏（≥700px）让键盘键位更饱满，进一步收紧自然间距 */
+@media (min-height: 700px) {
+  body.arena.in-match .board .op-btn { min-height: 54px; height: 54px; }
+  body.arena.in-match .board .op-btn.special { min-height: 54px; height: 54px; }
+  body.arena.in-match .board .cards .card { height: 122px; aspect-ratio: auto; padding: 0; }
+  body.arena.in-match .board .cards .card .num { font-size: 28px; }
+}
+
+/* 矮屏紧凑模式（max-height:680px）：舞台仍保持 120px 下限，确保键盘不出屏 */
+@media (max-height: 680px) {
+  body.arena.in-match .board > .expr-stage {
+    flex: 0 0 120px; height: 120px; min-height: 120px; max-height: 120px;
+    padding: 6px 12px;
+  }
+  body.arena.in-match .board #actions .btn { height: 44px; }
+  body.arena.in-match .board .op-btn,
+  body.arena.in-match .board .op-btn.special { min-height: 44px; height: 44px; }
+}
+
+/* 桌面宽屏 in-match 非 shell 时同样给舞台明确宽度 */
+@media (min-width: 1120px) {
+  body.arena.in-match .board > .expr-stage { max-width: 560px; margin-left: auto !important; margin-right: auto !important; }
+  body.arena.in-match .board > #pad { max-width: 560px; width: 100%; margin-left: auto !important; margin-right: auto !important; }
+  body.arena.in-match .board > #actions { max-width: 560px; width: 100%; margin-left: auto !important; margin-right: auto !important; }
+}
