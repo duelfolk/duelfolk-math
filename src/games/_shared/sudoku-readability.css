@@ -1,0 +1,36 @@
+/* E2-12 数独三尺寸（9×9 / 6×6 / 4×4）可读性与底部热区收口（非锁定共享层，仅作用于三盘作用域） */
+:is(main.s9-play, main.s6-play, main.s4-play) :is(.s9-padtools, .s6-padtools, .s4-padtools) {
+  flex: 0 0 auto;
+  min-height: 44px;
+}
+:is(main.s9-play, main.s6-play, main.s4-play) :is(.s9-padtools, .s6-padtools, .s4-padtools) .btn {
+  min-height: 44px !important;
+  height: 44px !important;
+  padding: 4px 10px !important;
+  font-size: 0.8rem !important;
+  line-height: 1.15 !important;
+  white-space: normal;
+  text-align: center;
+  box-sizing: border-box;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+:is(main.s9-play, main.s6-play, main.s4-play) :is(.s9-pad, .s6-pad, .s4-pad) .pk.erase {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+/* 候选剩余数角标：普通数字文本 + CSS 11px（禁用 Unicode 上标），统一右上角并加深颜色 */
+:is(main.s9-play, main.s6-play, main.s4-play) :is(.s9-pad, .s6-pad, .s4-pad) .pk .pk-left {
+  top: 5px !important;
+  right: 7px !important;
+  bottom: auto !important;
+  font-size: 11px !important;
+  line-height: 1 !important;
+  font-weight: 700 !important;
+  color: #434963 !important;
+}
+html[data-arena="match"] body.in-match :is(main.s9-play, main.s6-play, main.s4-play) #result.result {
+  color: rgba(226, 232, 255, 0.88) !important;
+}
