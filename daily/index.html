@@ -51,8 +51,8 @@
       <div class="hero-l">
         <h1 data-i18n="mp.mp_daily_h1_today">Today's five</h1>
         <p class="dh-date" id="dateLine"></p>
-        <p class="hero-sub" data-i18n="mp.mp_daily_hero_sub">One seeded puzzle set worldwide, refreshed at midnight (UTC+8).
-           Finish any of them to keep the streak. Nothing is uploaded — progress lives in your browser.</p>
+        <p class="dh-reset-line"><span id="dailyResetLabel"></span> <b class="dh-reset-clock" id="dailyResetClock" role="timer" aria-live="off">--:--:--</b></p>
+        <p class="hero-sub" id="heroSub"></p>
       </div>
       <div class="hero-r">
         <div class="ring" id="ring"><span id="ringTxt">0/5</span></div>
@@ -110,7 +110,7 @@
         </div>
       </div>
       <div class="rank-panel" id="rankPanel" aria-live="polite"></div>
-      <p class="rank-note" data-i18n-html="mp.mp_daily_rank_note">Daily boards rank <b>today's finishers by time</b> (Shanghai day). Elo ladder is the all-time PvP rating across games. Anonymized nicknames only.</p>
+      <p class="rank-note" id="rankNote"></p>
     </section>
   </main>
 
