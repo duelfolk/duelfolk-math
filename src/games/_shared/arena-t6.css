@@ -219,7 +219,7 @@ html[data-arena="match"] body.in-match .arena-hud:not([hidden]) {
   transform: scale(0.94);
 }
 .arena-hud-btn:focus-visible {
-  outline: 2px solid var(--arena-accent);
+  outline: 2px solid var(--arena-interactive-hi, #818CF8);
   outline-offset: 1px;
 }
 .arena-hud-btn[aria-pressed="true"] {
@@ -363,7 +363,7 @@ html[data-arena="match"] .arena-sheet:not([hidden]) {
 .arena-sheet-row:focus-visible,
 .arena-sheet-close:focus-visible,
 .arena-sheet-backdrop:focus-visible {
-  outline: 2px solid var(--arena-accent);
+  outline: 2px solid var(--arena-interactive-hi, #818CF8);
   outline-offset: 2px;
 }
 .arena-sheet-row[hidden] {
@@ -403,7 +403,7 @@ html[data-arena="match"] .arena-sheet:not([hidden]) {
   transition: transform var(--arena-dur) ease;
 }
 .arena-sheet-row[aria-checked="true"] .arena-sheet-pill {
-  background: var(--arena-accent);
+  background: var(--arena-interactive);
 }
 .arena-sheet-row[aria-checked="true"] .arena-sheet-pill::after {
   transform: translateX(16px);
@@ -473,7 +473,7 @@ html[data-arena="match"] .leavecard .leave-acts button {
   border-radius: 14px;
 }
 html[data-arena="match"] .leavecard .leave-acts .is-primary {
-  background: var(--arena-accent);
+  background: var(--arena-interactive, #4F46E5);
   color: #FFFFFF;
 }
 html[data-arena="match"] .leavecard .leave-acts .is-danger {
