@@ -195,3 +195,7 @@ html[data-theme="dark"] body.dhub .rrow.top1 { background: linear-gradient(90deg
 html[data-theme="dark"] body.dhub .rtab.on,
 html[data-theme="dark"] body.dhub .tour-cta { background: #4F46E5; border-color: #4F46E5; color: #fff; }
 html[data-theme="dark"] body.dhub .tour-cta:hover { background: #4338CA; }
+
+/* E1-06：UTC 00:00 换题倒计时（与 #dateLine 同属 hero 日期区） */
+.dh-reset-line{margin:4px 0 0;font-size:13px;color:var(--muted,#64748B);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dh-reset-clock{font-variant-numeric:tabular-nums;font-weight:700;color:inherit}

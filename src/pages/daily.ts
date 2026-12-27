@@ -9,10 +9,14 @@
 import './daily.css';
 import { initTheme } from '../theme';
 import {
-  getDailyStreak, getTodaysDones, todayKey, gameName,
+  getDailyStreak, getTodaysDones, gameName,
   type GameId,
 } from '../games/cross-game';
-import { i18nT, onI18nChange } from '../games/_shared/i18n-t';
+import { i18nT, onI18nChange, i18nLang } from '../games/_shared/i18n-t';
+import {
+  type NdDailyLang, normalizeLang, copyFor, normalizeIsoDate,
+  isoDayLabel, utcIsoDateOf, nextUtcMidnightMs, resolveDailyResetMs, fmtHms,
+} from './daily-clock';
 
 /** 🔴 卡片的名称/副标题一律走 i18n key，不在代码里写死任何语言的文案。
  *  data-i18n 依赖 i18n.js 的 MutationObserver 兜底，但这里同时显式 t() 一次，
@@ -63,13 +67,90 @@ try {
   $('streakN').textContent = String(getDailyStreak());
 } catch { /* private mode */ }
 
-/** 顶部日期行（"今天 · 2026-10-15"）。单独成函数是为了切语言时能重画。 */
-function renderDate(): void {
-  const k = todayKey();
-  const pretty = `${k.slice(0, 4)}-${k.slice(4, 6)}-${k.slice(6, 8)}`;
-  $('dateLine').textContent = i18nT('mp.mp_daily_date_suffix', { d: pretty });
+/* ─── E1-06：UTC 00:00 日界线展示（API 权威 date + 服务端时钟偏移校准倒计时） ─── */
+let apiDateIso: string | null = null;
+let dailyResetMs = 0;
+let serverOffsetMs = 0;
+let boundaryInFlight: Promise<void> | null = null;
+let lastRolloverReloadMs = 0;
+
+function pageLang(): NdDailyLang {
+  return normalizeLang(i18nLang());
 }
+
+function noteServerDate(r: Response): void {
+  try {
+    const h = r.headers?.get?.('date');
+    if (h) {
+      const t = Date.parse(h);
+      if (Number.isFinite(t)) serverOffsetMs = t - Date.now();
+    }
+  } catch { /* ignore header parse failure */ }
+}
+
+/** 顶部日期行：ISO YYYY-MM-DD 与 API date 完全一致，切语言时重画（零额外请求）。 */
+function renderDate(): void {
+  const iso = apiDateIso || utcIsoDateOf(Date.now() + serverOffsetMs);
+  $('dateLine').textContent = copyFor(pageLang()).dateSuffix.replace('{d}', isoDayLabel(iso));
+}
+
+function renderHeroCopy(): void {
+  const c = copyFor(pageLang());
+  const sub = $('heroSub');
+  if (sub) sub.textContent = c.heroSub;
+  const note = $('rankNote');
+  if (note) note.innerHTML = c.rankNote;
+  const lbl = $('dailyResetLabel');
+  if (lbl) lbl.textContent = c.resetLabel;
+}
+
+function paintDailyReset(): void {
+  const el = $('dailyResetClock');
+  const nowServerMs = Date.now() + serverOffsetMs;
+  if (!dailyResetMs || dailyResetMs - nowServerMs <= 0) {
+    dailyResetMs = nextUtcMidnightMs(nowServerMs);
+    if (apiDateIso && Date.now() - lastRolloverReloadMs > 60000) {
+      lastRolloverReloadMs = Date.now();
+      void loadDailyBoundary();
+    }
+  }
+  if (el) el.textContent = fmtHms(dailyResetMs - nowServerMs);
+}
+
+function startDailyResetClock(): void {
+  paintDailyReset();
+  window.setInterval(paintDailyReset, 1000);
+}
+
+function loadDailyBoundary(): Promise<void> {
+  if (boundaryInFlight) return boundaryInFlight;
+  boundaryInFlight = (async () => {
+    try {
+      const r = await fetch('/api/daily/status', { credentials: 'include' });
+      noteServerDate(r);
+      if (!r.ok) return;
+      const j = await r.json() as { date?: string; resetAt?: string; data?: { date?: string; resetAt?: string } };
+      const rawDate = j?.data?.date || j?.date || '';
+      const iso = normalizeIsoDate(rawDate);
+      if (iso) {
+        apiDateIso = iso;
+        dailyResetMs = resolveDailyResetMs({
+          resetAt: j?.data?.resetAt || j?.resetAt,
+          dateIso: iso,
+          nowMs: Date.now() + serverOffsetMs,
+        });
+      }
+      renderDate();
+      paintDailyReset();
+    } catch { /* 网络异常时保留当前 UTC 日期与下一 UTC 零点倒计时兜底 */ }
+  })().finally(() => { boundaryInFlight = null; });
+  return boundaryInFlight;
+}
+
 renderDate();
+renderHeroCopy();
+startDailyResetClock();
+void loadDailyBoundary();
 
 function renderRing(): void {
   const n = dones.length;
@@ -386,6 +467,7 @@ document.addEventListener('visibilitychange', () => {
                     但用 i18nT() 写进 innerHTML 的日期/榜单/表头它管不到 */
 onI18nChange(() => {
   renderDate();
+  renderHeroCopy();
   renderTour();
   renderCards();
   if (repaintRank) repaintRank();
