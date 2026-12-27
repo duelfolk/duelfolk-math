@@ -251,3 +251,116 @@ html[data-motion="reduced"] .wall-grid .gcard {
   transition: none !important;
   transform: none !important;
 }
+
+
+/* ── E2-10：首页去重与 5 列陈列 / 卡片质感升级（置于文件末尾确保源码序覆盖） ── */
+html[data-arena="lobby"] body.home-v2 .wall-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (min-width: 980px) and (max-width: 1279px) {
+  html[data-arena="lobby"] body.home-v2 .wall-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+@media (max-width: 979px) {
+  html[data-arena="lobby"] body.home-v2 .wall-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+@media (max-width: 639px) {
+  html[data-arena="lobby"] body.home-v2 .wall-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+html[data-arena="lobby"] body.home-v2 .wall-grid .gcard {
+  background-color: #25205B;
+  background-image: linear-gradient(155deg, #2E2975 0%, #25205B 55%, #201C50 100%);
+  border: 1px solid rgba(255, 255, 255, .12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 14px 30px -14px rgba(24, 20, 68, .42), 0 3px 8px rgba(24, 20, 68, .14);
+  transition: transform 200ms cubic-bezier(.2, .8, .2, 1), box-shadow 200ms ease, border-color 200ms ease;
+}
+html[data-arena="lobby"] body.home-v2 .wall-grid .gcard .gcard-name {
+  color: #FFFFFF;
+}
+html[data-arena="lobby"] body.home-v2 .wall-grid .gcard .gcard-tags i {
+  color: #EEF0FF;
+  background: rgba(255, 255, 255, .14);
+  border-color: rgba(255, 255, 255, .2);
+}
+html[data-arena="lobby"] body.home-v2 .wall-grid .gcard .gcard-body {
+  height: auto;
+  min-height: 62px;
+  padding: 6px 2px 8px;
+  gap: 5px;
+}
+html[data-arena="lobby"] body.home-v2 .wall-grid .gcard .gcard-name {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.15;
+}
+@media (hover: hover) {
+  html[data-arena="lobby"] body.home-v2 .wall-grid .gcard:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, .26);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 18px 34px -14px rgba(24, 20, 68, .48), 0 4px 12px rgba(24, 20, 68, .18);
+  }
+}
+html[data-arena="lobby"] body.home-v2 .wall-grid .gcard:active {
+  transform: translateY(-1px);
+}
+html[data-motion="reduced"] body.home-v2 .wall-grid .gcard,
+html[data-motion="reduced"] body.home-v2 .wall-grid .gcard:hover {
+  transition: none !important;
+  transform: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-arena="lobby"] body.home-v2 .wall-grid .gcard,
+  html[data-arena="lobby"] body.home-v2 .wall-grid .gcard:hover {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* E2-10：Featured 窄屏防溢出（西/法/德长 CTA 自动换行）与 streak 胶囊 */
+.arena-featured-card .arena-featured-cta {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.25;
+  border-radius: 24px;
+}
+.arena-featured-card .arena-featured-cta .arena-ico {
+  flex: none;
+}
+.arena-featured-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.arena-featured-streak svg {
+  color: #FBBF24;
+}
+.arena-featured-streak b {
+  color: #FFFFFF;
+}
+@media (max-width: 480px) {
+  html[data-arena="lobby"] .arena-featured-card {
+    grid-template-columns: minmax(0, 1fr) 78px;
+    gap: 12px;
+    padding: 16px;
+  }
+  html[data-arena="lobby"] .arena-featured-card .arena-featured-cta {
+    padding: 10px 13px;
+    font-size: 0.84rem;
+  }
+}
