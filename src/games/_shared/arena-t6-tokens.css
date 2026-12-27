@@ -9,6 +9,9 @@
   --arena-ink: #F5F7FF;
   --arena-ink-muted: rgba(226, 232, 255, 0.68);
   --arena-accent: #6C7CFF;
+  /* E2-07 对局交互强调色「家族色」：开关 on 与主 CTA 用 interactive，深底焦点环用 interactive-hi */
+  --arena-interactive: #4F46E5;
+  --arena-interactive-hi: #818CF8;
   --arena-accent-soft: rgba(108, 124, 255, 0.18);
   --arena-danger: #FF8585;
   --arena-radius-lg: 24px;
