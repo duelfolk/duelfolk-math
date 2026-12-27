@@ -109,6 +109,10 @@ jobs:
       - name: i18n chrome gate (E1-04)
         run: node scripts/check-i18n-chrome.mjs
 
+      # E0-04：接入单元测试并分层输出 static / behavior 用例统计（pnpm test 聚合两层）
+      - name: Unit tests (static + behavior)
+        run: pnpm test
+
   # 对局沉浸布局几何门禁：需要构建产物 + 无头浏览器，故独立 job（可单独重跑）
   inmatch-gate:
     needs: build
