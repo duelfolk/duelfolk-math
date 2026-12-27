@@ -47,5 +47,5 @@ test('E2-11: HTML 保留 E1-04 的 Clear i18n 与新发牌/竞赛内联 SVG，un
 
 test('E2-11: package.json test 脚本包含本测试文件', () => {
   const pkg = JSON.parse(read('package.json'));
-  assert.ok(pkg.scripts.test.includes('tests/arena-e211-expression-stage.test.mjs'));
+  assert.ok(((pkg.scripts['test:static'] || '') + ' ' + (pkg.scripts['test:behavior'] || '')).includes('tests/arena-e211-expression-stage.test.mjs'));
 });
