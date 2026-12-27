@@ -32,7 +32,7 @@
     "test": "node scripts/run-test-layer.mjs static && node scripts/run-test-layer.mjs behavior",
     "check:i18n:chrome": "node scripts/check-i18n-chrome.mjs",
     "test:static": "node --experimental-strip-types --test tests/ui-v2-math.test.mjs tests/ui-theme.test.mjs tests/theme-switch.test.mjs tests/arena-e210-home.test.mjs tests/arena-e211-expression-stage.test.mjs tests/arena-e401-shared-css.test.mjs tests/arena-e501-matrix-discovery.test.mjs",
-    "test:behavior": "node --experimental-strip-types --test tests/puzzle-accuracy.test.mjs tests/b12-match-poll-loop.test.mjs tests/arena-t6.test.mjs tests/arena-t8.test.mjs tests/arena-t9.test.mjs tests/arena-e104-chrome.test.mjs tests/arena-e212-sudoku-readability.test.mjs tests/arena-e106-daily-clock.test.mjs tests/arena-e004-test-layers.test.mjs tests/arena-e402-sudoku-kit.test.mjs"
+    "test:behavior": "node --experimental-strip-types --test tests/puzzle-accuracy.test.mjs tests/b12-match-poll-loop.test.mjs tests/arena-t6.test.mjs tests/arena-t8.test.mjs tests/arena-t9.test.mjs tests/arena-e104-chrome.test.mjs tests/arena-e212-sudoku-readability.test.mjs tests/arena-e106-daily-clock.test.mjs tests/arena-e004-test-layers.test.mjs tests/arena-e402-sudoku-kit.test.mjs tests/arena-e403-expression-state.test.mjs"
   },
   "dependencies": {
     "@tri-sites/design-system": "file:./vendor/tri-design-system"
