@@ -116,6 +116,9 @@ jobs:
       - name: Unit tests (static + behavior)
         run: pnpm test
 
+      - name: Arena component contract gate (E4-07)
+        run: node scripts/check-arena-component-contract.mjs
+
   # 对局沉浸布局几何门禁：需要构建产物 + 无头浏览器，故独立 job（可单独重跑）
   inmatch-gate:
     needs: build
