@@ -13,6 +13,7 @@ import '../../styles/game-shell.css';
 import '../24-game/styles.css';
 import '../24-game/arena.css';
 import './s4.css';
+import '../_shared/sudoku-readability.css';
 import { initArenaMatchHud } from '../_shared/arena-match-hud';
 import { initI18n, mountHeader, toast } from '@tri-sites/design-system';
 import {
@@ -36,6 +37,7 @@ import { bindSoundButton, keepAudioAlive } from '../_shared/match-sound';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T | null;
 
 import { i18nT, escHtml, onI18nChange } from '../_shared/i18n-t';
+import { syncSudokuToolLabels } from '../_shared/sudoku-readability';
 initI18n();
 mountHeader(($('header') as HTMLElement | null) ?? document.createElement('div'), {
   brandName: 'NumeriDuel',
@@ -178,7 +180,9 @@ onI18nChange(() => {
   renderModeBanner();
   renderSide();
   renderMatchChrome();
+  syncSudokuToolLabels();
 });
+syncSudokuToolLabels();
 
 let roundNonce = 0;
 function newRoundPuzzle(): Puzzle {
