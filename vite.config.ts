@@ -29,6 +29,40 @@ export default defineConfig({
         return html.replace('</head>', '<link rel="stylesheet" href="/css/ios-feel.css"></head>');
       },
     },
+    {
+      // E4-01：Vite 对「入口私有 CSS + 共享纯 CSS chunk」会把入口私有 <link> 排在共享 <link> 之前，
+      // 拆出 _shared/game-lobby.css 后会导致 24 lobby 私有规则先于共享规则、同优先级层叠反转。
+      // 仅在逆序时把共享 <link> 移到对应私有 <link> 正前方；已正序的页面不改动。
+      name: 'e401-shared-css-link-order',
+      transformIndexHtml: {
+        order: 'post',
+        handler(html, ctx) {
+          const assets = Object.values(ctx.bundle ?? {}).filter(
+            (item) => item.type === 'asset' && item.fileName.endsWith('.css'),
+          );
+          const findTag = (chunkCssName: string): string | null => {
+            const asset = assets.find((a: any) => (a.names || []).includes(chunkCssName)) as any;
+            if (!asset) return null;
+            const base = asset.fileName.replace(/^assets\//, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const m = html.match(new RegExp(`<link\\b[^>]*href="/assets/${base}"[^>]*>`));
+            return m ? m[0] : null;
+          };
+          for (const [sharedName, privateName] of [
+            ['game-lobby.css', '24-game-lobby.css'],
+            ['match-sound.css', '24-game.css'],
+          ]) {
+            const sharedTag = findTag(sharedName);
+            const privateTag = findTag(privateName);
+            if (!sharedTag || !privateTag) continue;
+            const iS = html.indexOf(sharedTag), iP = html.indexOf(privateTag);
+            if (iS === -1 || iP === -1 || iS < iP) continue;
+            html = html.replace(sharedTag, '');
+            html = html.replace(privateTag, sharedTag + privateTag);
+          }
+          return html;
+        },
+      },
+    },
   ],
   build: {
     outDir: 'dist',

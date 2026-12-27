@@ -13,8 +13,8 @@ import { createSudokuAdapter } from "../_shared/mp-adapters/sudoku";
 
 import '@tri-sites/design-system/styles';
 import '../../styles/game-shell.css';
-import '../24-game/styles.css';
-import '../24-game/arena.css';
+import '../_shared/game-shell-stage.css';
+import '../_shared/arena-skin.css';
 import './s6.css';
 import '../_shared/sudoku-readability.css';
 import { initArenaMatchHud } from '../_shared/arena-match-hud';

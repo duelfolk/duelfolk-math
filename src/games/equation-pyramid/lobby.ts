@@ -4,9 +4,9 @@
  */
 
 import '@tri-sites/design-system/styles';
-import '../24-game/arena.css';            // --a-* 皮肤 token（skin-paper 浅色）
+import '../_shared/arena-skin.css';
 import '../../styles/home-redesign.css';  // papergames 骨架：sidebar / topbar / footer / how / ladder
-import '../24-game/lobby.css';
+import '../_shared/game-lobby.css';
 import './lobby.css';
 import { wireLobbyChrome } from '../../pages/lobby-chrome';
 import { i18nT, onI18nReady } from '../_shared/i18n-t';

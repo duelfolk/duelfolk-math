@@ -1,80 +1,20 @@
 /* ============================================================
-   24 · Card Table 游戏页样式
-   保留"牌桌"的暗色沉浸感（游戏页自有身份），
-   但排版 / 圆角 / 动效曲线 / 焦点态全部继承设计系统。
+   24 点私有牌桌 / 牌面 / 运算键盘 / 竞赛样式（E4-01 解耦后仅保留 24 专属）
+   跨游戏共用的壳与舞台规则已抽离至 ../_shared/game-shell-stage.css。
+   入口 import 顺序：_shared/game-shell-stage.css 之后紧跟本文件。
    ============================================================ */
 
-.g24 {
-  display: grid; grid-template-columns: minmax(0, 1fr) 320px;
-  gap: var(--s-5); align-items: start;
-  max-width: 1120px; margin: 0 auto;
-  padding: var(--s-5) var(--s-4) var(--s-16);
-}
-@media (max-width: 760px) { .g24 { grid-template-columns: 1fr; padding: var(--s-4) var(--s-3) var(--s-12); } }
-@media (min-width: 1024px) { .g24 { padding: var(--s-8) var(--s-8) var(--s-16); gap: var(--s-8); } }
+
 
 /* ---------- 答案揭晓后的视觉锁定 ---------- */
 body.arena.answer-revealed .card { opacity: 0.4; cursor: not-allowed; }
 body.arena.answer-revealed .card:hover { transform: none; }
 body.arena.answer-revealed .op-btn { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
 body.arena.answer-revealed .formula { opacity: 0.5; font-style: italic; }
-
-/* ---------- 牌桌 ---------- */
-.board {
-  position: relative; overflow: hidden;
-  background:
-    radial-gradient(140% 120% at 50% -5%, var(--brand-ring), transparent 55%),
-    var(--surface);
-  border: 1px solid var(--border); border-radius: var(--r-2xl);
-  padding: var(--s-5); box-shadow: var(--shadow-lg);
-}
-@media (min-width: 768px) { .board { padding: var(--s-8); } }
-#modeBanner { margin-bottom: var(--s-4); }
-#modeBanner:empty { display: none; }
-
-/* ---------- 模式条：tabs + 统计 ---------- */
-.g24-bar {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: var(--s-4); flex-wrap: wrap; margin-bottom: var(--s-5);
-}
-.tabs {
-  display: flex; gap: 4px; padding: 4px; max-width: 100%;
-  background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--r-full);
-  overflow-x: auto; scrollbar-width: none;
-}
-.tabs::-webkit-scrollbar { display: none; }
-.tab {
-  min-height: var(--tap); padding: 0 var(--s-5); white-space: nowrap;
-  border: 0; border-radius: var(--r-full); background: transparent;
-  color: var(--text-muted); font-weight: 600; font-size: 0.875rem;
-  transition: background var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
-}
-.tab:hover { color: var(--text); }
-.tab.active { background: var(--brand-600); color: var(--on-brand); box-shadow: 0 4px 12px var(--brand-ring); }
-@media (max-width: 460px) {
-  /* 4 个模式 tab 在 360px 下总宽 > 容器：换行展示，避免"最后一个 tab 藏在横向滚动里" */
-  .tabs { gap: 2px; padding: 3px; flex-wrap: wrap; border-radius: var(--r-lg); justify-content: center; }
-  .tab { padding: 0 var(--s-3); font-size: 0.75rem; letter-spacing: -0.01em; }
-}
-.top-stats { display: flex; gap: var(--s-2); align-items: center; flex-wrap: wrap; }
-.chip {
-  display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px;
-  border-radius: var(--r-full); background: var(--bg-subtle); border: 1px solid var(--border);
-  font-size: 0.8125rem; color: var(--text-muted); font-variant-numeric: tabular-nums;
-}
-.chip b { color: var(--text-strong); font-weight: 700; }
-
-.banner {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap;
-  padding: var(--s-3) var(--s-4); border-radius: var(--r-md);
-  border: 1px solid var(--border); background: var(--bg-subtle);
-}
 .banner.battle {
   border-color: var(--brand-200);
   background: linear-gradient(135deg, var(--brand-subtle), transparent);
 }
-.b-title { font-family: var(--font-display); font-weight: 700; font-size: 0.95rem; color: var(--text-strong); }
-.b-sub { font-size: 0.8125rem; color: var(--text-muted); margin-top: 2px; }
 
 /* ---------- 竞赛顶栏 ---------- */
 .comp-head {
@@ -106,22 +46,6 @@ body.arena.answer-revealed .formula { opacity: 0.5; font-style: italic; }
   text-align: center; font-family: var(--font-mono); font-size: 0.6875rem;
   color: var(--text-muted); margin-top: 3px;
 }
-
-/* ---------- 桌头：目标 + 难度 + practice 用时 ---------- */
-.table-head {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: var(--s-4); flex-wrap: wrap; margin-bottom: var(--s-5);
-}
-.target { display: flex; flex-direction: column; gap: 2px; }
-.target .lbl {
-  font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.16em;
-  text-transform: uppercase; color: var(--text-muted);
-}
-.target b {
-  font-family: var(--font-display); font-weight: 700; font-size: clamp(2.25rem, 8vw, 3rem); line-height: 1;
-  background: linear-gradient(180deg, var(--brand-400), var(--brand-700));
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
 .prac-timer {
   display: inline-flex; align-items: baseline; gap: 8px;
   padding: 6px 14px; border-radius: var(--r-full);
@@ -132,21 +56,8 @@ body.arena.answer-revealed .formula { opacity: 0.5; font-style: italic; }
 .prac-timer .prac-lbl { font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; }
 .prac-timer b { color: var(--text-strong); font-size: 1rem; font-weight: 700; }
 @media (max-width: 460px) {
-  /* 窄屏：把计时器换到第二行，避免挤压难度块 */
-  .table-head { row-gap: var(--s-3); }
   .prac-timer { align-self: flex-end; }
 }
-.diff-pick {
-  display: flex; gap: var(--s-1); padding: 4px;
-  background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--r-full);
-}
-.diff-pick button {
-  min-height: 40px; padding: 0 var(--s-4); border: 0; border-radius: var(--r-full);
-  background: transparent; color: var(--text-muted); font-weight: 600; font-size: 0.875rem;
-  transition: background var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
-}
-.diff-pick button.active { background: var(--surface); color: var(--text-strong); box-shadow: var(--shadow-sm); }
-@media (max-width: 767px) { .diff-pick button { min-height: var(--tap); } }
 
 /* ---------- 扑克牌 ---------- */
 .cards {
@@ -191,13 +102,7 @@ body.arena.answer-revealed .formula { opacity: 0.5; font-style: italic; }
   border-color: var(--brand-600);
   box-shadow: 0 0 0 4px var(--brand-ring);
 }
-@keyframes cardFlash {
-  0%   { transform: translateY(0) scale(1); }
-  35%  { transform: translateY(-6px) scale(1.05); }
-  100% { transform: translateY(0) scale(1); }
-}
 .card.used { opacity: 0.4; transform: translateY(3px) scale(0.97); cursor: default; box-shadow: none; }
-@keyframes dealIn { from { opacity: 0; transform: translateY(26px) rotate(-8deg) scale(0.85); } to { opacity: 1; transform: none; } }
 .card.dealing { animation: dealIn 0.5s var(--ease-spring) both; }
 
 /* ---------- 算式时间线 ---------- */
@@ -214,9 +119,6 @@ body.arena.answer-revealed .formula { opacity: 0.5; font-style: italic; }
   border-color: var(--success); box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 20%, transparent);
   animation: pop 0.4s var(--ease-spring);
 }
-@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.04); } 100% { transform: scale(1); } }
-
-.result { font-size: 0.9rem; color: var(--text-muted); min-height: 22px; margin-bottom: var(--s-4); }
 .result.ok { color: var(--success-strong); font-weight: 600; }
 .result.bad { color: var(--danger-strong); font-weight: 600; }
 
@@ -239,17 +141,6 @@ body.arena.answer-revealed .formula { opacity: 0.5; font-style: italic; }
 .actions { display: flex; gap: var(--s-3); flex-wrap: wrap; }
 @media (max-width: 480px) { .actions .btn { flex: 1 1 100%; } }
 
-/* ---------- 侧栏 ---------- */
-.side { display: flex; flex-direction: column; gap: var(--s-4); position: sticky; top: 84px; }
-@media (max-width: 920px) { .side { position: static; } }
-.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: var(--s-5); box-shadow: var(--shadow-sm); }
-.panel h3 { margin: 0 0 var(--s-3); font-family: var(--font-display); font-size: 0.95rem; font-weight: 700; display: flex; align-items: center; gap: var(--s-2); }
-.panel .hint-step { display: flex; gap: var(--s-3); align-items: flex-start; font-size: 0.84375rem; color: var(--text-muted); margin-bottom: var(--s-2); }
-.panel .hint-step b { color: var(--text); }
-.panel .stat-row { display: flex; justify-content: space-between; font-size: 0.84375rem; padding: 7px 0; border-bottom: 1px solid var(--border); }
-.panel .stat-row:last-child { border: 0; }
-.panel .stat-row b { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-
 /* ---------- 实时榜单 ---------- */
 .race-hd { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-2); margin-bottom: var(--s-3); }
 .race-hd .rh-title { font-family: var(--font-display); font-weight: 700; font-size: 0.875rem; }
@@ -260,7 +151,6 @@ body.arena.answer-revealed .formula { opacity: 0.5; font-style: italic; }
   padding: 8px 11px; border-radius: var(--r-sm); background: var(--bg-subtle);
   animation: rowIn 0.3s var(--ease-out) both;
 }
-@keyframes rowIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
 .race-row .rr-avatar {
   width: 26px; height: 26px; flex: 0 0 26px; display: inline-flex; align-items: center; justify-content: center;
   border-radius: 50%; background: rgba(255,255,255,.06); font-size: 16px; line-height: 1;
@@ -408,8 +298,6 @@ body.arena.answer-revealed .formula { opacity: 0.5; font-style: italic; }
 .room-chat-slot:empty { display: none; }
 .room-foot { flex: 0 0 auto; }
 
-@keyframes roomFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-
 @media (min-width: 860px) {
   .lobby[data-view="room"] #roomView {
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
@@ -495,12 +383,6 @@ body.arena.answer-revealed .formula { opacity: 0.5; font-style: italic; }
 .final-row.r1 .fr-rank { color: var(--warning-strong); }
 .final-row .fr-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .final-row .fr-score { font-family: var(--font-mono); font-weight: 700; color: var(--brand-text); }
-
-/* ---------- 每日挑战横幅 ---------- */
-.banner.daily { display: block; border-color: var(--warning); background: var(--warning-l); }
-.daily-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; }
-.daily-meta .b-title { color: var(--warning-strong); }
-.daily-meta .b-sub b { color: var(--text); font-family: var(--font-mono); }
 .db-set { display: flex; gap: var(--s-5); flex-wrap: wrap; margin-top: var(--s-3); }
 .db-set-row { display: flex; align-items: center; gap: var(--s-2); }
 .db-lbl { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
@@ -574,26 +456,12 @@ body.arena.answer-revealed .formula { opacity: 0.5; font-style: italic; }
   background: var(--surface); color: var(--text);
   font-family: var(--font-sans); font-size: 0.875rem; font-weight: 600;
 }
-
-/* ---------- 限时练习：与每日挑战共用计时条，换一套品牌色以区分 ---------- */
-.banner.daily.timed { border-color: var(--brand-200); background: linear-gradient(135deg, var(--brand-subtle), transparent); }
-.banner.daily.timed .daily-meta .b-title { color: var(--brand-text); }
 .banner.daily.timed .db-timer-fill { background: linear-gradient(90deg, var(--brand-500), var(--brand-700)); }
 
 /* F-102 — Host 在 lobby 满员时,startBtn 加 .ready-pulse 高亮提示 */
 #startBtn.ready-pulse {
   animation: readyPulse 1.2s ease-in-out infinite;
   box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55);
-}
-@keyframes readyPulse {
-  0%, 100% {
-    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
-    transform: translateZ(0);
-  }
-  50% {
-    box-shadow: 0 0 0 8px rgba(245, 158, 11, 0);
-    transform: translateY(-1px);
-  }
 }
 /* F-103 — 开局后 comp-status 切到 Live 状态用绿色点强调 */
 .comp-status[data-live="1"] { color: var(--amber, #d97706); font-weight: 700; }
@@ -610,46 +478,6 @@ body.arena.answer-revealed .formula { opacity: 0.5; font-style: italic; }
    ════════════════════════════════════════════════════════════════════ */
 
 @media (max-width: 899.5px) {
-  /* ── 锁定 viewport：对局中整页不可滚动 ── */
-  body.arena.in-match {
-    position: fixed; inset: 0; overflow: hidden;
-    background: var(--bg, #FAFAF7);
-  }
-
-  /* ── 主区：纵向 flex 三段 ── */
-  body.arena.in-match .pg-main {
-    max-width: none; margin: 0; padding: 0;
-    height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
-  }
-
-  /* board 是对局主区，纵向 flex 占满剩余空间 */
-  body.arena.in-match .board {
-    flex: 1; min-height: 0; overflow: hidden;
-    display: flex; flex-direction: column;
-    padding: 10px 12px;
-    border-radius: 0; border: none; box-shadow: none; background: transparent;
-    /* 🔴 修复 (2026-10-28)：移动端 in-match 横向溢出（P0）
-       根因：`.pg-main > main` 在 ≤1119px 沉浸块里是 `overflow:visible` 的列 flex，
-       section.board 作为 flex 项靠 align-self:stretch 取宽，但**弹性行的交叉尺寸由
-       子项 max-content 决定**（4 个模式 tab 不换行 ≈ 450px），不是容器宽度 →
-       375/414 视口下 #board 恒 ~451px，右侧 82px 被 body{position:fixed;overflow:hidden}
-       永久裁掉：第 4 张牌只剩花色角标、÷ 键、Show Answer 全不可达且**无法滚动**。
-       消融实验（隐藏全部子元素后 #board 仍 451px）已排除卡片本身。
-       修法：给 board 显式宽度约束，让 stretch 落到容器宽度而不是内容宽度。 */
-    width: 100%; max-width: 100%; min-width: 0;
-  }
-  body.arena.in-match .board::before { display: none; }  /* 关掉 radial-gradient */
-
-  /* ── 顶：模式条 + 统计（order=0，flex:0 0 auto） ── */
-  body.arena.in-match .g24-bar { order: 0; flex: 0 0 auto; margin-bottom: 8px; gap: 8px; }
-  /* 🔴 修复 (2026-10-03) 删掉 .top-stats 隐藏规则 —— 此规则同时隐藏 sudoku/s4/s6 的
-     🏠 Lobby 按钮（backLobby 在 .top-stats 内），导致 in-match 时玩家无法回大厅。
-     24-game 自己的 Solved/Streak chip 在 in-match 时仍可见不影响对局（结算页另有 chip）。 */
-  /* body.arena.in-match .top-stats { display: none; } */
-
-  /* ── 中：桌头 + 4 张牌 + 算式 + 结果（order=1-4，flex:0 0 auto） ── */
-  body.arena.in-match .table-head { order: 1; flex: 0 0 auto; margin-bottom: 10px; gap: 10px; }
-  body.arena.in-match .target b { font-size: clamp(2rem, 7vw, 2.6rem); }
   body.arena.in-match .prac-timer { padding: 4px 10px; font-size: 0.75rem; }
   body.arena.in-match .prac-timer b { font-size: 0.95rem; }
 
@@ -665,10 +493,6 @@ body.arena.answer-revealed .formula { opacity: 0.5; font-style: italic; }
     font-size: clamp(1.05rem, 4.5vw, 1.3rem); padding: 8px 12px; margin-bottom: 6px;
   }
 
-  body.arena.in-match .result {
-    order: 4; flex: 0 0 auto; font-size: 0.82rem; min-height: 18px; margin-bottom: 0;
-  }
-
   /* ── 隐藏次要面板：竞赛头 / 非每日 banner（battle 轮次条）/ spec / 对局内聊天 ──
      🔴 修复 (2026-10-09)：#modeBanner 与 .banner.daily 绝不能隐藏 ——
      每日/计时挑战的倒计时（db-timer / db-clock）就渲染在 #modeBanner > .banner.daily 内，
@@ -677,16 +501,7 @@ body.arena.answer-revealed .formula { opacity: 0.5; font-style: italic; }
      🔴 修复 (2026-10-10)：聊天改用 #chatDock 精确匹配。原来写 .chat-dock 会把
      房内等待大厅的 #lobbyChat（showRoomView() 挂到 #lobbyChatSlot，同样带 .chat-dock 类）
      一起藏掉 —— 而它是在对局开始**之前**就要用的聊天面板，等于在 ≤899px 屏上永久不可见。 */
-  body.arena.in-match #compHead,
-  body.arena.in-match .banner:not(.daily),
-  body.arena.in-match .spec-bar,
-  body.arena.in-match #chatDock { display: none !important; }
-
-  /* 对局中显示每日/计时倒计时条：贴 tabs 之下、紧凑不撑高 */
-  body.arena.in-match #modeBanner { flex: 0 0 auto; display: block; margin: 0; }
-  body.arena.in-match .banner.daily { padding: 6px 10px; margin: 0; }
-  body.arena.in-match .banner.daily .b-title { font-size: 0.85rem; }
-  body.arena.in-match .banner.daily .b-sub { font-size: 0.72rem; margin-top: 1px; }
+  body.arena.in-match #compHead, body.arena.in-match .spec-bar, body.arena.in-match #chatDock { display: none !important; }
   body.arena.in-match .banner.daily .db-timer { margin-top: 5px; }
   body.arena.in-match .banner.daily .db-clock { margin-top: 2px; font-size: 0.82rem; }
 
@@ -800,10 +615,6 @@ body.arena.answer-revealed .formula { opacity: 0.5; font-style: italic; }
 }
 .expr-stage #result.result.ok { color: var(--success-strong, #15803d) !important; }
 .expr-stage #result.result.bad { color: var(--danger-strong, #d92d20) !important; }
-@keyframes exprStageSpring {
-  0% { transform: translateY(3px) scale(0.975); opacity: 0.45; }
-  100% { transform: translateY(0) scale(1); opacity: 1; }
-}
 .expr-stage.expr-anim .expr-main {
   animation: exprStageSpring 180ms cubic-bezier(.2,.8,.2,1);
 }
@@ -812,11 +623,6 @@ body.arena.answer-revealed .formula { opacity: 0.5; font-style: italic; }
 }
 html[data-motion="reduced"] .expr-stage .expr-main {
   animation: none !important; transition: none !important;
-}
-
-/* 对局沉浸态：牌 → 固定高度舞台 → 键盘 → 底部操作，均匀排布且无 auto 大空洞 */
-body.arena.in-match .board {
-  justify-content: space-between;
 }
 body.arena.in-match .board > .cards {
   flex: 0 0 auto !important; order: 2; margin: 0 !important;
@@ -877,3 +683,4 @@ body.arena.in-match .board #actions .btn svg { width: 18px; height: 18px; margin
   body.arena.in-match .board > #pad { max-width: 560px; width: 100%; margin-left: auto !important; margin-right: auto !important; }
   body.arena.in-match .board > #actions { max-width: 560px; width: 100%; margin-left: auto !important; margin-right: auto !important; }
 }
+
