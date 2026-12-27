@@ -29,7 +29,7 @@
     "e2e:i18n:hotswitch": "node scripts/e2e/i18n-hotswitch.cjs",
     "check:inmatch": "node scripts/check-inmatch-geometry.mjs",
     "test:smoke": "node tests/smoke-cdp.mjs",
-    "test": "node --experimental-strip-types --test tests/ui-v2-math.test.mjs tests/puzzle-accuracy.test.mjs tests/ui-theme.test.mjs tests/theme-switch.test.mjs tests/b12-match-poll-loop.test.mjs tests/arena-t6.test.mjs tests/arena-t8.test.mjs tests/arena-t9.test.mjs tests/arena-e104-chrome.test.mjs tests/arena-e210-home.test.mjs tests/arena-e211-expression-stage.test.mjs tests/arena-e212-sudoku-readability.test.mjs tests/arena-e401-shared-css.test.mjs tests/arena-e106-daily-clock.test.mjs",
+    "test": "node --experimental-strip-types --test tests/ui-v2-math.test.mjs tests/puzzle-accuracy.test.mjs tests/ui-theme.test.mjs tests/theme-switch.test.mjs tests/b12-match-poll-loop.test.mjs tests/arena-t6.test.mjs tests/arena-t8.test.mjs tests/arena-t9.test.mjs tests/arena-e104-chrome.test.mjs tests/arena-e210-home.test.mjs tests/arena-e211-expression-stage.test.mjs tests/arena-e212-sudoku-readability.test.mjs tests/arena-e401-shared-css.test.mjs tests/arena-e106-daily-clock.test.mjs tests/arena-e501-matrix-discovery.test.mjs",
     "check:i18n:chrome": "node scripts/check-i18n-chrome.mjs"
   },
   "dependencies": {
