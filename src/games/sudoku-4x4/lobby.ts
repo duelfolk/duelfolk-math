@@ -9,9 +9,9 @@
 
 // 设计系统必须先引入：--font-display / --font-sans 等 token 由它定义
 import '@tri-sites/design-system/styles';
-import '../24-game/arena.css';            // --a-* 皮肤 token（skin-paper 浅色）
+import '../_shared/arena-skin.css';
 import '../../styles/home-redesign.css';  // papergames 骨架：sidebar / topbar / footer / how
-import '../24-game/lobby.css';            // .home-v2 下的模式卡 / panel / arb-row 榜行样式
+import '../_shared/game-lobby.css';
 import '../sudoku/lobby.css';             // 数独专属组件：hero 迷你网格 / 规则列表 / 难度行
 import './lobby.css';                     // 4×4 专属：hero 2×2 大格
 import { wireLobbyChrome } from '../../pages/lobby-chrome';

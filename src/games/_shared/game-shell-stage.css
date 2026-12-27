@@ -1,0 +1,237 @@
+/* ============================================================
+   跨游戏共享舞台 / 壳样式（E4-01 从 24-game/styles.css 抽离）
+   ------------------------------------------------------------
+   供 24 点与数独（9×9 / 6×6 / 4×4）、算式金字塔共用：
+   .g24 / .board / #modeBanner / .g24-bar / .tabs / .tab / .top-stats /
+   .chip / .banner / .table-head / .target / .diff-pick / .result /
+   .side / .panel / 每日横幅基础样式与 in-match 通用布局覆盖。
+   24 点独有的牌面（.cards/.card）、运算键盘（.pad/.op-btn）、
+   公式与 expr-stage、竞赛房间/房码/结算/分享弹层仍留在 24-game/styles.css。
+   引入顺序须与下方 24-game/styles.css 保持先共享后私有的相对顺序。
+   ============================================================ */
+
+/* ============================================================
+   24 · Card Table 游戏页样式
+   保留"牌桌"的暗色沉浸感（游戏页自有身份），
+   但排版 / 圆角 / 动效曲线 / 焦点态全部继承设计系统。
+   ============================================================ */
+
+.g24 {
+  display: grid; grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--s-5); align-items: start;
+  max-width: 1120px; margin: 0 auto;
+  padding: var(--s-5) var(--s-4) var(--s-16);
+}
+@media (max-width: 760px) { .g24 { grid-template-columns: 1fr; padding: var(--s-4) var(--s-3) var(--s-12); } }
+@media (min-width: 1024px) { .g24 { padding: var(--s-8) var(--s-8) var(--s-16); gap: var(--s-8); } }
+
+/* ---------- 牌桌 ---------- */
+.board {
+  position: relative; overflow: hidden;
+  background:
+    radial-gradient(140% 120% at 50% -5%, var(--brand-ring), transparent 55%),
+    var(--surface);
+  border: 1px solid var(--border); border-radius: var(--r-2xl);
+  padding: var(--s-5); box-shadow: var(--shadow-lg);
+}
+@media (min-width: 768px) { .board { padding: var(--s-8); } }
+#modeBanner { margin-bottom: var(--s-4); }
+#modeBanner:empty { display: none; }
+
+/* ---------- 模式条：tabs + 统计 ---------- */
+.g24-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--s-4); flex-wrap: wrap; margin-bottom: var(--s-5);
+}
+.tabs {
+  display: flex; gap: 4px; padding: 4px; max-width: 100%;
+  background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--r-full);
+  overflow-x: auto; scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  min-height: var(--tap); padding: 0 var(--s-5); white-space: nowrap;
+  border: 0; border-radius: var(--r-full); background: transparent;
+  color: var(--text-muted); font-weight: 600; font-size: 0.875rem;
+  transition: background var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
+}
+.tab:hover { color: var(--text); }
+.tab.active { background: var(--brand-600); color: var(--on-brand); box-shadow: 0 4px 12px var(--brand-ring); }
+@media (max-width: 460px) {
+  /* 4 个模式 tab 在 360px 下总宽 > 容器：换行展示，避免"最后一个 tab 藏在横向滚动里" */
+  .tabs { gap: 2px; padding: 3px; flex-wrap: wrap; border-radius: var(--r-lg); justify-content: center; }
+  .tab { padding: 0 var(--s-3); font-size: 0.75rem; letter-spacing: -0.01em; }
+}
+.top-stats { display: flex; gap: var(--s-2); align-items: center; flex-wrap: wrap; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px;
+  border-radius: var(--r-full); background: var(--bg-subtle); border: 1px solid var(--border);
+  font-size: 0.8125rem; color: var(--text-muted); font-variant-numeric: tabular-nums;
+}
+.chip b { color: var(--text-strong); font-weight: 700; }
+
+.banner {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap;
+  padding: var(--s-3) var(--s-4); border-radius: var(--r-md);
+  border: 1px solid var(--border); background: var(--bg-subtle);
+}
+.b-title { font-family: var(--font-display); font-weight: 700; font-size: 0.95rem; color: var(--text-strong); }
+.b-sub { font-size: 0.8125rem; color: var(--text-muted); margin-top: 2px; }
+
+/* ---------- 桌头：目标 + 难度 + practice 用时 ---------- */
+.table-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--s-4); flex-wrap: wrap; margin-bottom: var(--s-5);
+}
+.target { display: flex; flex-direction: column; gap: 2px; }
+.target .lbl {
+  font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--text-muted);
+}
+.target b {
+  font-family: var(--font-display); font-weight: 700; font-size: clamp(2.25rem, 8vw, 3rem); line-height: 1;
+  background: linear-gradient(180deg, var(--brand-400), var(--brand-700));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+@media (max-width: 460px) {
+  /* 窄屏：把计时器换到第二行，避免挤压难度块 */
+  .table-head { row-gap: var(--s-3); }
+}
+.diff-pick {
+  display: flex; gap: var(--s-1); padding: 4px;
+  background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--r-full);
+}
+.diff-pick button {
+  min-height: 40px; padding: 0 var(--s-4); border: 0; border-radius: var(--r-full);
+  background: transparent; color: var(--text-muted); font-weight: 600; font-size: 0.875rem;
+  transition: background var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
+}
+.diff-pick button.active { background: var(--surface); color: var(--text-strong); box-shadow: var(--shadow-sm); }
+@media (max-width: 767px) { .diff-pick button { min-height: var(--tap); } }
+@keyframes cardFlash {
+  0%   { transform: translateY(0) scale(1); }
+  35%  { transform: translateY(-6px) scale(1.05); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes dealIn { from { opacity: 0; transform: translateY(26px) rotate(-8deg) scale(0.85); } to { opacity: 1; transform: none; } }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.04); } 100% { transform: scale(1); } }
+
+.result { font-size: 0.9rem; color: var(--text-muted); min-height: 22px; margin-bottom: var(--s-4); }
+
+/* ---------- 侧栏 ---------- */
+.side { display: flex; flex-direction: column; gap: var(--s-4); position: sticky; top: 84px; }
+@media (max-width: 920px) { .side { position: static; } }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: var(--s-5); box-shadow: var(--shadow-sm); }
+.panel h3 { margin: 0 0 var(--s-3); font-family: var(--font-display); font-size: 0.95rem; font-weight: 700; display: flex; align-items: center; gap: var(--s-2); }
+.panel .hint-step { display: flex; gap: var(--s-3); align-items: flex-start; font-size: 0.84375rem; color: var(--text-muted); margin-bottom: var(--s-2); }
+.panel .hint-step b { color: var(--text); }
+.panel .stat-row { display: flex; justify-content: space-between; font-size: 0.84375rem; padding: 7px 0; border-bottom: 1px solid var(--border); }
+.panel .stat-row:last-child { border: 0; }
+.panel .stat-row b { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+@keyframes rowIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+
+@keyframes roomFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ---------- 每日挑战横幅 ---------- */
+.banner.daily { display: block; border-color: var(--warning); background: var(--warning-l); }
+.daily-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; }
+.daily-meta .b-title { color: var(--warning-strong); }
+.daily-meta .b-sub b { color: var(--text); font-family: var(--font-mono); }
+
+/* ---------- 限时练习：与每日挑战共用计时条，换一套品牌色以区分 ---------- */
+.banner.daily.timed { border-color: var(--brand-200); background: linear-gradient(135deg, var(--brand-subtle), transparent); }
+.banner.daily.timed .daily-meta .b-title { color: var(--brand-text); }
+@keyframes readyPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+    transform: translateZ(0);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(245, 158, 11, 0);
+    transform: translateY(-1px);
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   24-game 移动端沉浸对局（body.arena.in-match + <900px，2026-10-03）
+   ------------------------------------------------------------
+   参照 boardduel gomoku-paper.css 同款极简范式（gomoku 第 1-6 轮迭代沉淀）：
+   · 满屏 arena：position:fixed; inset:0; overflow:hidden 锁 viewport
+   · 三段纵向 flex：顶 = 模式条 + 状态 · 中 = 桌头 + 4 张牌 + 算式 · 底 = 运算符 + 操作
+   · 隐藏 chrome（pg-topbar / pg-sidebar / pg-footer）+ 次要面板（banner / 每日题 banner）
+   · 牌面 + 运算符键盘紧凑排版，触控目标 ≥44px
+   · 操作行 flex-wrap：6 键（New Deal / Hint / Show Answer / Sound / Erase / Clear）横排挤爆换行不裁字
+   ════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 899.5px) {
+  /* ── 锁定 viewport：对局中整页不可滚动 ── */
+  body.arena.in-match {
+    position: fixed; inset: 0; overflow: hidden;
+    background: var(--bg, #FAFAF7);
+  }
+
+  /* ── 主区：纵向 flex 三段 ── */
+  body.arena.in-match .pg-main {
+    max-width: none; margin: 0; padding: 0;
+    height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+  }
+
+  /* board 是对局主区，纵向 flex 占满剩余空间 */
+  body.arena.in-match .board {
+    flex: 1; min-height: 0; overflow: hidden;
+    display: flex; flex-direction: column;
+    padding: 10px 12px;
+    border-radius: 0; border: none; box-shadow: none; background: transparent;
+    /* 🔴 修复 (2026-10-28)：移动端 in-match 横向溢出（P0）
+       根因：`.pg-main > main` 在 ≤1119px 沉浸块里是 `overflow:visible` 的列 flex，
+       section.board 作为 flex 项靠 align-self:stretch 取宽，但**弹性行的交叉尺寸由
+       子项 max-content 决定**（4 个模式 tab 不换行 ≈ 450px），不是容器宽度 →
+       375/414 视口下 #board 恒 ~451px，右侧 82px 被 body{position:fixed;overflow:hidden}
+       永久裁掉：第 4 张牌只剩花色角标、÷ 键、Show Answer 全不可达且**无法滚动**。
+       消融实验（隐藏全部子元素后 #board 仍 451px）已排除卡片本身。
+       修法：给 board 显式宽度约束，让 stretch 落到容器宽度而不是内容宽度。 */
+    width: 100%; max-width: 100%; min-width: 0;
+  }
+  body.arena.in-match .board::before { display: none; }  /* 关掉 radial-gradient */
+
+  /* ── 顶：模式条 + 统计（order=0，flex:0 0 auto） ── */
+  body.arena.in-match .g24-bar { order: 0; flex: 0 0 auto; margin-bottom: 8px; gap: 8px; }
+  /* 🔴 修复 (2026-10-03) 删掉 .top-stats 隐藏规则 —— 此规则同时隐藏 sudoku/s4/s6 的
+     🏠 Lobby 按钮（backLobby 在 .top-stats 内），导致 in-match 时玩家无法回大厅。
+     24-game 自己的 Solved/Streak chip 在 in-match 时仍可见不影响对局（结算页另有 chip）。 */
+  /* body.arena.in-match .top-stats { display: none; } */
+
+  /* ── 中：桌头 + 4 张牌 + 算式 + 结果（order=1-4，flex:0 0 auto） ── */
+  body.arena.in-match .table-head { order: 1; flex: 0 0 auto; margin-bottom: 10px; gap: 10px; }
+  body.arena.in-match .target b { font-size: clamp(2rem, 7vw, 2.6rem); }
+
+  body.arena.in-match .result {
+    order: 4; flex: 0 0 auto; font-size: 0.82rem; min-height: 18px; margin-bottom: 0;
+  }
+
+  /* ── 隐藏次要面板：竞赛头 / 非每日 banner（battle 轮次条）/ spec / 对局内聊天 ──
+     🔴 修复 (2026-10-09)：#modeBanner 与 .banner.daily 绝不能隐藏 ——
+     每日/计时挑战的倒计时（db-timer / db-clock）就渲染在 #modeBanner > .banner.daily 内，
+     原规则在对局中把整个 banner 藏掉，导致「进每日挑战后看不到计时器」。
+     Practice 模式不用 #modeBanner（独立 prac-timer），Battle 用 .banner.battle（非 daily）仍隐藏。
+     🔴 修复 (2026-10-10)：聊天改用 #chatDock 精确匹配。原来写 .chat-dock 会把
+     房内等待大厅的 #lobbyChat（showRoomView() 挂到 #lobbyChatSlot，同样带 .chat-dock 类）
+     一起藏掉 —— 而它是在对局开始**之前**就要用的聊天面板，等于在 ≤899px 屏上永久不可见。 */
+  body.arena.in-match .banner:not(.daily) { display: none !important; }
+
+  /* 对局中显示每日/计时倒计时条：贴 tabs 之下、紧凑不撑高 */
+  body.arena.in-match #modeBanner { flex: 0 0 auto; display: block; margin: 0; }
+  body.arena.in-match .banner.daily { padding: 6px 10px; margin: 0; }
+  body.arena.in-match .banner.daily .b-title { font-size: 0.85rem; }
+  body.arena.in-match .banner.daily .b-sub { font-size: 0.72rem; margin-top: 1px; }
+}
+@keyframes exprStageSpring {
+  0% { transform: translateY(3px) scale(0.975); opacity: 0.45; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* 对局沉浸态：牌 → 固定高度舞台 → 键盘 → 底部操作，均匀排布且无 auto 大空洞 */
+body.arena.in-match .board {
+  justify-content: space-between;
+}
+

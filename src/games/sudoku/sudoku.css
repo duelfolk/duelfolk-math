@@ -1,13 +1,13 @@
 /* ============================================================
    9×9 SUDOKU ARENA · 组件样式（beta）
-   Token remap 复用 ../24-game/arena.css（body.arena），本文件只放
+   Token remap 复用 ../_shared/arena-skin.css（body.arena），本文件只放
    数独专属组件：9×9 棋盘（cell 状态系统 + 3×3 宫线）/ 数字键盘 /
    pencil-mark 微格 / 进度 HUD / lobby / duel 上下条。
    设计稿：9x9-sudoku-ui-redesign.html
    ============================================================ */
 
 /* 注：模式选择页已独立为 /games/sudoku/lobby/，其样式在 ./lobby.css，
-   与 24 点共用 ../24-game/lobby.css 骨架，本文件不再包含 lobby 样式。 */
+   与 24 点共用 ../_shared/game-lobby.css 骨架，本文件不再包含 lobby 样式。 */
 
 /* ─── 棋盘（Screen 2 hero）─── */
 /* 2026-09-26 按设计稿 boardduel-sudoku9x9-redesign.html 重做（宫为本）：

@@ -9,8 +9,10 @@ import '@tri-sites/design-system/styles';
 import '../../styles/game-shell.css';
 // 24-game 公式区需要严格等宽对齐（formula / race-row / db-clock 等），保留 JetBrains Mono
 import '@tri-sites/design-system/styles/mono';
-import '../24-game/styles.css';
+import '../_shared/game-shell-stage.css';
+import './styles.css';
 import { markDailyDone, markGamePlayed } from '../cross-game';
+import '../_shared/arena-skin.css';
 import './arena.css';
 import './social.css';
 import { initArenaMatchHud } from '../_shared/arena-match-hud';

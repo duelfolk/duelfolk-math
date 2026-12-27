@@ -10,6 +10,7 @@
 import '@tri-sites/design-system/styles';
 // 共享 papergames 视觉（sidebar / footer / ladder / 移动端 drawer / .btn 等）
 import '../../styles/home-redesign.css';
+import '../_shared/game-lobby.css';
 import './lobby.css';
 import { wireLobbyChrome } from '../../pages/lobby-chrome';
 import { shanghaiDateKey } from './engine';

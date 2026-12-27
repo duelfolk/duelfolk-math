@@ -1,0 +1,231 @@
+/* ============================================================
+   跨游戏共享模式选择页（.home-v2）卡片与榜单样式（E4-01 从 24-game/lobby.css 抽离）
+   ------------------------------------------------------------
+   供 24 点及数独/算式金字塔 lobby 共用：g-hero / lobby-grid / mode 卡 /
+   panel / arb-row 榜行 / how 步骤 / ladder / arb-diff 难度选择等。
+   引入顺序：home-redesign.css 之后、各游戏自身 lobby.css 之前。
+   ============================================================ */
+
+/* ============================================================
+ * NumeriDuel · 24 Game Lobby · papergames 浅色版（2026-09-23）
+ * ------------------------------------------------------------
+ * 设计稿：share-html/mathduel-24game-lobby-papergames.html
+ * 与首页共用：home-redesign.css 提供 sidebar / footer / ladder / 移动端 drawer
+ * 本文件仅放 lobby 专属区块（g-hero / lobby-grid / mode / panel / how / step）
+ * 共享类（`.btn` `.btn-amber` `.btn-ghost` `.chip` 等）复用 home-redesign.css 已在的规则
+ *
+ * 注：lobby.ts 写出的 leaderboard 行 class（`.arb-row` / `.arb-rank` / `.arb-name` / `.arb-score` / `.arb-empty`）
+ *     是稳定的——保留，避免改 TS。这里只换皮肤样式。
+ * ============================================================ */
+
+/* ── 游戏 Hero（居中：封面 + h1 + 一句话 + 三 chip） ── */
+.home-v2 .g-hero { text-align: center; padding: 46px 0 8px; }
+.home-v2 .g-hero .gcover {
+  width: 104px; height: 104px; border-radius: 24px; overflow: hidden;
+  box-shadow: 0 14px 30px rgba(30, 27, 75, .22); display: inline-block;
+  background: #fff;
+}
+.home-v2 .g-hero .gcover svg { display: block; width: 100%; height: 100%; }
+.home-v2 .g-hero h1 {
+  font-family: var(--font-display); font-weight: 800;
+  font-size: clamp(30px, 4vw, 44px); line-height: 1.15; margin: 18px 0 8px;
+  text-wrap: balance;
+}
+.home-v2 .g-hero .sub { color: var(--mute); font-size: 1.05rem; max-width: 34em; margin: 0 auto; }
+.home-v2 .g-hero .chips { margin-top: 18px; }
+
+/* ── 主栅格：左模式卡 + 右信息栏 ── */
+.home-v2 .lobby-grid {
+  display: grid; grid-template-columns: 1.55fr 1fr; gap: 24px;
+  align-items: start; padding: 36px 0 8px;
+  position: relative;
+}
+/* 淡棋盘格底纹（呼应参考页 BoardDuel 的 checkerboard；indigo 极淡，仅作氛围） */
+.home-v2 .lobby-grid::before {
+  content: ""; position: absolute; inset: -34px 0; z-index: 0; border-radius: 26px;
+  background-image:
+    linear-gradient(45deg, rgba(55, 48, 163, .045) 25%, transparent 25%, transparent 75%, rgba(55, 48, 163, .045) 75%),
+    linear-gradient(45deg, rgba(55, 48, 163, .045) 25%, transparent 25%, transparent 75%, rgba(55, 48, 163, .045) 75%);
+  background-size: 54px 54px; background-position: 0 0, 27px 27px;
+  pointer-events: none;
+}
+.home-v2 .lobby-grid > section, .home-v2 .lobby-grid > aside { position: relative; z-index: 1; }
+.home-v2 .sec-h {
+  font-family: var(--font-display); font-weight: 800;
+  font-size: 1.22rem; margin-bottom: 14px;
+}
+
+/* ── 模式卡：papergames 式极简小卡（白底 + 浅边框） ── */
+.home-v2 .modes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.home-v2 .mode {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; background: #fff; border: 1.5px solid var(--line); border-radius: 16px;
+  padding: 22px 12px 18px; color: var(--ink);
+  /* 高度由内容自适应（与五子棋 lobby 同款）；六卡内容同构（图标+标题）天然等高，无需 min-height 硬撑 */
+  transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.home-v2 .mode:hover { transform: translateY(-3px); border-color: var(--indigo-bright); box-shadow: 0 10px 22px rgba(30, 27, 75, .08); }
+.home-v2 .mode:active { transform: translateY(-1px); }
+/* 模式图标：cv-* 同款几何封面 tile —— 靛蓝渐变方底 + 白色图形 + 琥珀点缀，卡通微表情保留 */
+.home-v2 .mode .mi {
+  width: 62px; height: 62px; margin-bottom: 12px; border-radius: 18px;
+  display: grid; place-items: center;
+  background: linear-gradient(152deg, #4338CA 0%, #3730A3 100%);
+  box-shadow: 0 8px 18px rgba(55, 48, 163, .28), inset 0 1px 0 rgba(255, 255, 255, .28);
+  transition: transform .28s cubic-bezier(.34, 1.56, .64, 1), box-shadow .28s ease;
+}
+.home-v2 .mode .mi-ico { width: 38px; height: 38px; display: block; }
+.home-v2 .mode:hover .mi {
+  transform: translateY(-5px) rotate(-3deg) scale(1.06);
+  box-shadow: 0 16px 28px rgba(55, 48, 163, .36), inset 0 1px 0 rgba(255, 255, 255, .32);
+}
+.home-v2 .mode:active .mi { transform: translateY(-2px) rotate(-1deg) scale(1.02); }
+/* Daily 卡：tile 保持靛蓝（琥珀已由顶部 rail + 倒计时承载），hover 略提亮 */
+.home-v2 .mode.daily:hover .mi {
+  box-shadow: 0 16px 28px rgba(55, 48, 163, .42), inset 0 1px 0 rgba(255, 255, 255, .34);
+}
+/* 暗色：tile 提亮一档，白色图形在深底更跳 */
+html[data-theme="dark"] .home-v2 .mode .mi {
+  background: linear-gradient(152deg, #5B54D6 0%, #4338CA 100%);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+html[data-theme="dark"] .home-v2 .mode:hover .mi {
+  box-shadow: 0 16px 28px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .24);
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-v2 .mode .mi, .home-v2 .mode:hover .mi, .home-v2 .mode:active .mi { transition: none; transform: none; }
+}
+.home-v2 .mode .mt {
+  font-family: var(--font-display); font-weight: 800;
+  font-size: 1.02rem; line-height: 1.25;
+  display: flex; align-items: center; justify-content: center;
+  gap: 7px; flex-wrap: wrap;
+}
+
+/* Daily 卡：唯一琥珀变体（细顶 rail + 琥珀边） */
+.home-v2 .mode.daily { border-color: rgba(245, 158, 11, .55); }
+.home-v2 .mode.daily::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 4px;
+  border-radius: 16px 16px 0 0;
+  background: linear-gradient(90deg, var(--amber), #FBBF24);
+}
+.home-v2 .tag-done {
+  background: rgba(34, 197, 94, .12); border: 1px solid rgba(34, 197, 94, .55);
+  color: #16A34A; font-size: .6rem; font-weight: 800; letter-spacing: .05em;
+  border-radius: 999px; padding: 1px 8px; text-transform: uppercase;
+}
+
+/* ── 右栏：白卡信息面板 ── */
+.home-v2 .side { display: grid; gap: 18px; }
+.home-v2 .panel {
+  background: #fff; border: 1px solid var(--line); border-radius: var(--r-card);
+  padding: 20px 20px 18px;
+}
+.home-v2 .panel h3 {
+  font-family: var(--font-display); font-weight: 800;
+  font-size: 1.05rem; margin-bottom: 4px;
+}
+.home-v2 .panel .pnote { font-size: .82rem; color: var(--mute); margin-bottom: 12px; }
+
+/* 每日榜行（lobby.ts 用 arb-* 类，保留类名以避免改 TS） */
+.home-v2 .arb-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: .9rem;
+}
+.home-v2 .arb-row:last-of-type { border-bottom: 0; }
+.home-v2 .arb-rank {
+  flex: none; width: 26px; height: 26px; border-radius: 8px;
+  display: grid; place-items: center;
+  font-family: var(--font-display); font-weight: 800; font-size: .8rem;
+  background: #EEF0FB; color: var(--indigo);
+}
+.home-v2 .arb-row:nth-child(1) .arb-rank { background: var(--amber); color: var(--amber-ink); }
+.home-v2 .arb-name { flex: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-v2 .arb-score {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: .86rem; font-variant-numeric: tabular-nums;
+}
+.home-v2 .arb-empty {
+  font-size: .82rem; color: var(--mute); padding: 4px 0;
+}
+.home-v2 .panel .btn {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: 11px; font-weight: 800; font-size: .92rem;
+  padding: 11px 0; border: 1.5px solid transparent;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.home-v2 .panel .btn:hover { transform: translateY(-2px); }
+.home-v2 .panel .btn-amber { background: var(--amber); color: var(--amber-ink); box-shadow: 0 8px 20px rgba(245, 158, 11, .3); }
+.home-v2 .panel .btn.block { display: flex; }
+
+/* ── How to play（4 步） ── */
+.home-v2 .how { padding: 40px 0 8px; }
+.home-v2 .how-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.home-v2 .step {
+  background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px;
+}
+.home-v2 .step .sn {
+  width: 30px; height: 30px; border-radius: 99px;
+  background: var(--amber); color: var(--amber-ink);
+  display: grid; place-items: center;
+  font-family: var(--font-display); font-weight: 800; font-size: .9rem;
+  margin-bottom: 10px;
+}
+.home-v2 .step b { display: block; font-size: .95rem; margin-bottom: 4px; }
+.home-v2 .step span { font-size: .82rem; color: var(--mute); line-height: 1.55; display: block; }
+
+/* ── 天梯（少量补充；主体样式 home-redesign.css 已提供） ── */
+.home-v2 .ladder { padding: 32px 0 8px; }
+
+/* ── 移动端 ── */
+@media (max-width: 979px) {
+  .home-v2 .lobby-grid { grid-template-columns: 1fr; }
+  .home-v2 .how-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 639px) {
+  .home-v2 .wrap { padding: 0 14px; }
+  .home-v2 .g-hero { padding-top: 26px; }
+  .home-v2 .g-hero .gcover { width: 88px; height: 88px; }
+  .home-v2 .modes { gap: 10px; }
+  .home-v2 .mode { padding: 15px 8px 13px; border-radius: 13px; }
+  .home-v2 .mode .mi { width: 54px; height: 54px; border-radius: 16px; margin-bottom: 9px; }
+  .home-v2 .mode .mi-ico { width: 33px; height: 33px; }
+  .home-v2 .mode .mt { font-size: .9rem; }
+  .home-v2 .tag-done { font-size: .54rem; padding: 1px 6px; }
+  .home-v2 .chips .chip { padding: 5px 11px; font-size: .78rem; }
+  .home-v2 .how-grid { grid-template-columns: 1fr; gap: 12px; }
+  .home-v2 .ladder-panel { padding: 18px; }
+}
+/* ── 共享：规则列表（arb-rules）/ 榜下说明 / 难度行（arb-diff）──
+   数独系 lobby 共用。原先散在各游戏 lobby.css 并依赖已删除的旧骨架，
+   2026-09-24 统一收拢到这里，配色走 papergames token。 */
+.home-v2 .arb-rules { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.home-v2 .arb-rule { display: flex; gap: 10px; font-size: .84rem; color: var(--mute); line-height: 1.5; }
+.home-v2 .arb-rule b {
+  flex: none; width: 20px; height: 20px; border-radius: 6px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: .72rem; background: var(--indigo-soft); color: var(--indigo);
+}
+.home-v2 .board-note { margin-top: 12px; margin-bottom: 0; font-size: .76rem; line-height: 1.5; }
+.home-v2 .arb-diff-block { margin-top: 22px; }
+.home-v2 .arb-dl { font-size: .74rem; color: var(--mute); margin-bottom: 10px; }
+.home-v2 .arb-diff { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.home-v2 .arb-dbtn {
+  appearance: none; cursor: pointer; font-family: inherit;
+  font-size: .9rem; font-weight: 600; color: var(--ink);
+  background: var(--indigo-soft); border: 1px solid var(--line);
+  border-radius: var(--r-btn); padding: 10px 12px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left;
+  transition: border-color .12s, background .12s, color .12s;
+}
+.home-v2 .arb-dbtn small { font-size: .72rem; font-weight: 400; color: var(--mute); }
+.home-v2 .arb-dbtn:hover { border-color: var(--amber); }
+.home-v2 .arb-dbtn.on { border-color: var(--amber); background: rgba(245, 158, 11, .14); color: #B45309; }
+.home-v2 .arb-dbtn.on small { color: #B45309; }
+.home-v2 .arb-dbtn:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+@media (max-width: 560px) {
+  .home-v2 .arb-diff { gap: 7px; }
+  .home-v2 .arb-dbtn { padding: 9px 8px; font-size: .82rem; }
+  .home-v2 .arb-dbtn small { font-size: .66rem; }
+}
+

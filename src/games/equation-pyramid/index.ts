@@ -14,8 +14,8 @@ import { createEqpyrAdapter } from "../_shared/mp-adapters/eqpyr";
 
 import '@tri-sites/design-system/styles';
 import '../../styles/game-shell.css';
-import '../24-game/styles.css';
-import '../24-game/arena.css';
+import '../_shared/game-shell-stage.css';
+import '../_shared/arena-skin.css';
 import './eqpy.css';
 import { initArenaMatchHud } from '../_shared/arena-match-hud';
 
