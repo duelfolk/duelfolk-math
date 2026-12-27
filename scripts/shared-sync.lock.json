@@ -1,7 +1,7 @@
 {
   "site": "mathduel",
   "source": "eyetoolkit/fe-shared@main",
-  "updatedAt": "2026-12-25T06:11:59.958Z",
+  "updatedAt": "2026-12-27T14:41:20.055Z",
   "files": {
     "public/shared/identity.js": "762c05600e720bafdc9943af51b3e6c586a8a1fc9c0ed5cf7dc5dd19b3a8765e",
     "public/shared/coins.mjs": "605593ae72e2860a86c1f24c8c79a5186c5ed48fb2b6e88c01d0c95ce44f5c8b",
@@ -9,6 +9,8 @@
     "public/shared/ui-kit.css": "b2093a5027458e2c21d96b7e74b1b2afc0ac2c8ca0fc872dff6053bc1d6271ff",
     "public/shared/analytics.js": "f9b739ed348074dcd85adc40bd4d07460bb89001886cf4dd52511ad13a58b09e",
     "public/shared/consent.css": "3b5b08a95b29d9b6062e7fc345a3b1acc7a0ebc729ffd6cb848751dde2ace441",
+    "public/shared/install-prompt-store.ts": "b441049a1d56913186111e95fe366670f05bd0b476b578b3a0cb5c9e0e12f2d3",
+    "public/shared/capabilities-core.ts": "d31e49799318b6703e4a053c3db65f622b42c3ec7743952e247c42e9fc57ff3e",
     "vendor/tri-design-system/src/styles/tokens.css": "8fc4ae315a03c63e1ba8ff9c106fada5906f45f8d1732e1857be9dc745e33cda"
   }
 }
