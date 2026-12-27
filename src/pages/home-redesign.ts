@@ -126,6 +126,34 @@ const CV_SYMBOLS = `
   </g>
 </symbol>
 
+<symbol id="cv-daily" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="cv-daily-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#312E81"/>
+      <stop offset="1" stop-color="#4F46E5"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="0" fill="url(#cv-daily-bg)"/>
+  <rect x="64" y="84" width="384" height="344" rx="40" fill="#FFFFFF"/>
+  <path d="M64 124c0-22.1 17.9-40 40-40h304c22.1 0 40 17.9 40 40v40H64z" fill="#F59E0B"/>
+  <rect x="142" y="58" width="28" height="48" rx="14" fill="#1E1B39"/>
+  <rect x="342" y="58" width="28" height="48" rx="14" fill="#1E1B39"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-weight="800" text-anchor="middle">
+    <text x="256" y="142" dominant-baseline="central" font-size="40" fill="#1E1B39">5</text>
+  </g>
+  <g fill="#EEF2FF">
+    <rect x="96" y="232" width="96" height="80" rx="18"/>
+    <rect x="208" y="232" width="96" height="80" rx="18"/>
+    <rect x="320" y="232" width="96" height="80" rx="18"/>
+  </g>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-weight="800" text-anchor="middle">
+    <text x="144" y="272" dominant-baseline="central" font-size="44" fill="#3730A3">7</text>
+    <text x="256" y="272" dominant-baseline="central" font-size="42" fill="#4F46E5">+</text>
+    <text x="368" y="272" dominant-baseline="central" font-size="44" fill="#3730A3">8</text>
+  </g>
+  <rect x="96" y="334" width="320" height="64" rx="20" fill="#3730A3"/>
+  <path d="M206 366l22 22 42-42" fill="none" stroke="#FBBF24" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+</symbol>
 
 `;
 
@@ -437,6 +465,7 @@ export function renderHomeV2(): void {
 
   const root = document.getElementById('home-v2');
   if (!root) return;
+  const featuredStreak = (() => { try { return getDailyStreak(); } catch { return 0; } })();
 
   root.innerHTML = `
     <!-- 移动端顶栏 -->
@@ -451,18 +480,17 @@ export function renderHomeV2(): void {
       <!-- 游戏墙：6 张深靛卡 -->
       <section class="wall" aria-label="All games" data-i18n-aria-label="math_home.group_all_games_plain">
         <div class="wrap">
-<a class="arena-featured-card" href="/games/24-game/?mode=daily">
+<a class="arena-featured-card arena-featured-daily" href="/daily/" data-featured-kind="daily">
               <span class="arena-featured-main">
                 <span class="arena-featured-eyebrow"><span data-i18n="mg.arena_featured">Featured</span></span>
-                <span class="arena-featured-title" data-i18n="nav.game_24">24 Game</span>
+                <span class="arena-featured-title" data-i18n="math_home.panel_daily">Daily Challenge</span>
                 <span class="arena-featured-tags">
-                  <span data-i18n="math_home.tag_solo">Solo</span>
-                  <span data-i18n="math_home.tag_daily">Daily</span>
-                  <span data-i18n="math_home.tag_1v1">1v1</span>
+                  <span class="arena-featured-streak"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5.5.3 1.4 1.2 2.3 2 2.5-.3-2.4.2-4.7.5-7z"/></svg><b id="featuredStreakN">${featuredStreak}</b><span data-i18n="mp.mp_daily_streak_lbl">day streak</span></span>
+                  <span data-i18n="math_home.chip_daily">Same puzzle daily</span>
                 </span>
                 <span class="arena-featured-cta"><span data-i18n="math_home.cta_daily">Start today's challenge</span><svg class="arena-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
               </span>
-              <span class="arena-featured-art" aria-hidden="true"><svg><use href="#cv-24"/></svg></span>
+              <span class="arena-featured-art" aria-hidden="true"><svg><use href="#cv-daily"/></svg></span>
             </a>
           <div class="wall-grid">${HOME_CARDS.map(cardHtml).join('')}</div>
         </div>
