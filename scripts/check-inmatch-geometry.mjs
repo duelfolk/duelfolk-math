@@ -163,6 +163,23 @@ const CASES = [
 ];
 
 /**
+ * E5-02 横屏紧凑舞台新增参数集（默认 CASES 与全部断言阈值保持原样，零放松）：
+ * 用 GATE_CASE_SET=landscape 显式开启；immersive=true 走严格 pgScroll=0 / padBelowFold 判据，不加入任何白名单。
+ */
+const LANDSCAPE_CASES = [
+  ['g24-solo-land-844',  '/games/24-game/?mode=solo', '.cards',   '.card',   0, 4,  844, 390, true],
+  ['g24-solo-land-640',  '/games/24-game/?mode=solo', '.cards',   '.card',   0, 4,  640, 360, true],
+  ['9x9-solo-land-844',  '/games/sudoku/?mode=solo',  '.s9-board', '.c9cell', 9, 81, 844, 390, true],
+  ['9x9-solo-land-640',  '/games/sudoku/?mode=solo',  '.s9-board', '.c9cell', 9, 81, 640, 360, true],
+];
+const CASE_SET = String(process.env.GATE_CASE_SET || 'default');
+if (CASE_SET !== 'default' && CASE_SET !== 'landscape') {
+  console.error('FATAL: 未知 GATE_CASE_SET 取值 ' + CASE_SET + '（可选 default|landscape）');
+  process.exit(2);
+}
+const ACTIVE_CASES = CASE_SET === 'landscape' ? LANDSCAPE_CASES : CASES;
+
+/**
  * 「chrome 物理上放不下」的设计取舍白名单（只豁免 pgScroll 一项）。
  * 白名单 = 已实测并记录在案的取舍，不是「让门禁变绿的后门」：
  * 每条都必须写明为什么放不下、放行后哪些主判据仍必须成立。
@@ -286,7 +303,7 @@ for (const cs of COOKIE_STATES) {
 
 const out = [];
 let pass = 0, fail = 0;
-for (const [id, url, b, c, n, nw, w, h, immersive] of CASES) {
+for (const [id, url, b, c, n, nw, w, h, immersive] of ACTIVE_CASES) {
  for (const cookieState of COOKIE_STATES) {
   const cid = `${id}@${cookieState}`;
   try {

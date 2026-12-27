@@ -684,3 +684,58 @@ body.arena.in-match .board #actions .btn svg { width: 18px; height: 18px; margin
   body.arena.in-match .board > #actions { max-width: 560px; width: 100%; margin-left: auto !important; margin-right: auto !important; }
 }
 
+/* E5-02 横屏紧凑舞台（844x390 / 640x360 等矮横屏）：牌区与算式舞台左右并排，键盘与动作键其下分列，纯 CSS 不改 DOM */
+@media (max-height: 520px) and (orientation: landscape) {
+  body.arena.in-match main#main.g24 {
+    height: 100%; max-height: 100dvh; min-height: 0;
+  }
+  body.arena.in-match section.board#board {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    column-gap: 10px;
+    row-gap: 4px;
+    align-content: start;
+    justify-items: stretch;
+    height: 100%; max-height: 100dvh; min-height: 0;
+    padding: 4px 8px; box-sizing: border-box; overflow: hidden;
+  }
+  body.arena.in-match section.board#board > #arena-hud {
+    grid-column: 1 / -1; grid-row: 1; width: 100%; margin: 0 !important;
+  }
+  body.arena.in-match section.board#board > #cards {
+    grid-column: 1; grid-row: 2;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px; width: 100%; margin: 0 !important;
+  }
+  body.arena.in-match section.board#board > #cards .card {
+    height: 96px; min-height: 96px; max-height: 96px; aspect-ratio: auto; padding: 0;
+  }
+  body.arena.in-match section.board#board > #cards .card .num { font-size: 26px; }
+  body.arena.in-match section.board#board > #cards .card .suit { font-size: 12px; top: 5px; left: 7px; }
+  body.arena.in-match section.board#board > #cards .card .suit.br { font-size: 12px; bottom: 5px; right: 7px; }
+  body.arena.in-match section.board#board > #exprStage.expr-stage {
+    grid-column: 2; grid-row: 2;
+    height: 96px; min-height: 96px; max-height: 96px;
+    flex: none; margin: 0 !important; padding: 6px 10px; align-self: stretch; box-sizing: border-box;
+  }
+  body.arena.in-match section.board#board > #exprStage.expr-stage #formula { font-size: 20px; }
+  body.arena.in-match section.board#board > #pad {
+    grid-column: 1; grid-row: 3;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px; width: 100%; max-width: none; margin: 0 !important; align-self: start;
+  }
+  body.arena.in-match section.board#board > #pad .op-btn,
+  body.arena.in-match section.board#board > #pad .op-btn.special {
+    height: 48px; min-height: 48px; font-size: 20px; padding: 2px;
+  }
+  body.arena.in-match section.board#board > #pad .op-btn.special { font-size: 13px !important; }
+  body.arena.in-match section.board#board > #actions {
+    grid-column: 2; grid-row: 3;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px; width: 100%; max-width: none; margin: 0 !important; align-self: start;
+  }
+  body.arena.in-match section.board#board > #actions .btn {
+    height: 48px; min-height: 44px !important; font-size: 13px !important; padding: 4px !important;
+  }
+}

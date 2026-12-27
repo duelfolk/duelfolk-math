@@ -204,3 +204,61 @@ body.arena:not(.skin-paper) .s9-board {
 
 /* modal 内排版 */
 .modal .s9-verdict { text-align: center; }
+
+/* E5-02 横屏紧凑舞台（844x390 / 640x360 等矮横屏）：左列棋盘自适应缩放，右列数字键盘与工具键，纯 CSS Grid 不改 DOM */
+@media (max-height: 520px) and (orientation: landscape) {
+  body.arena.in-match main#playView {
+    height: 100%; max-height: 100dvh; min-height: 0;
+  }
+  body.arena.in-match section.board#boardCol {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    grid-template-rows: auto auto 44px;
+    column-gap: 10px;
+    row-gap: 4px;
+    align-content: start;
+    height: 100%; max-height: 100dvh; min-height: 0;
+    padding: 4px 8px; box-sizing: border-box; overflow: hidden;
+  }
+  body.arena.in-match section.board#boardCol > #arena-hud {
+    grid-column: 1 / -1; grid-row: 1; width: 100%; margin: 0;
+  }
+  body.arena.in-match section.board#boardCol > .s9-board-wrap {
+    grid-column: 1; grid-row: 2 / span 2;
+    container-type: size;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 0; margin: 0; width: 100%;
+    --s9-ls-size: min(236px, 100cqi, 100cqb);
+  }
+  body.arena.in-match section.board#boardCol .s9-board {
+    width: var(--s9-ls-size); height: auto; aspect-ratio: 1; margin: 0 auto;
+  }
+  body.arena.in-match section.board#boardCol .s9-board .s9-row { flex: none; }
+  body.arena.in-match section.board#boardCol .s9-board .c9cell {
+    font-size: 15px; min-height: 0; padding-top: 0;
+  }
+  body.arena.in-match section.board#boardCol > #s9pad {
+    grid-column: 2; grid-row: 2;
+    width: 100%; max-width: none; margin: 0; align-self: start;
+    grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
+  }
+  body.arena.in-match section.board#boardCol > #s9pad > .pk {
+    height: 44px; min-height: 44px; padding: 2px 0; font-size: 17px; line-height: 1;
+  }
+  body.arena.in-match section.board#boardCol > #s9pad > .s9-padfoot {
+    grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
+  }
+  body.arena.in-match section.board#boardCol > #s9pad > .s9-padfoot .pk {
+    height: 44px; min-height: 44px; padding: 2px; font-size: 12px; line-height: 1.15;
+  }
+  body.arena.in-match section.board#boardCol > #padTools {
+    grid-column: 2; grid-row: 3;
+    margin: 0; gap: 6px; width: 100%; align-self: center;
+  }
+  body.arena.in-match section.board#boardCol > #padTools .btn {
+    flex: 1 1 0; min-width: 0; height: 44px; min-height: 44px; padding: 4px 4px; font-size: 12px; line-height: 1.1;
+  }
+  body.arena.in-match section.board#boardCol > #result {
+    grid-column: 1; grid-row: 3; margin: 0; min-height: 0; font-size: 11px; line-height: 1.2; align-self: center;
+  }
+}
