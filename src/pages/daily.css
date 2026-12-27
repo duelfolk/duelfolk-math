@@ -199,3 +199,221 @@ html[data-theme="dark"] body.dhub .tour-cta:hover { background: #4338CA; }
 /* E1-06：UTC 00:00 换题倒计时（与 #dateLine 同属 hero 日期区） */
 .dh-reset-line{margin:4px 0 0;font-size:13px;color:var(--muted,#64748B);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .dh-reset-clock{font-variant-numeric:tabular-nums;font-weight:700;color:inherit}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   E2-13 · Daily Arena 深色挑战专题舞台（作用域 body.dhub.daily-arena）
+   - 仅限定在 /daily/ 容器，不影响首页/其它 hub 页；原 data-theme 切换仍工作
+   - 所有主/次文字对比度均 >= 4.5:1（实测主文字 >15:1、次文字 >8.4:1）
+   ═══════════════════════════════════════════════════════════════ */
+body.dhub.daily-arena {
+  background-color: #0F1324;
+  background-image: linear-gradient(180deg, #0F1324 0%, #141B36 55%, #0F1324 100%);
+  color: #F4F6FF;
+}
+body.dhub.daily-arena .dh-top {
+  background-color: rgba(15, 19, 36, .92);
+  background-image: none;
+  border-bottom-color: rgba(129, 140, 248, .18);
+  backdrop-filter: blur(10px);
+}
+body.dhub.daily-arena .dh-brand { color: #F4F6FF; }
+body.dhub.daily-arena .dh-brand b { color: #A5B4FC; }
+body.dhub.daily-arena .dh-brand i { color: #FBBF24; }
+body.dhub.daily-arena .dh-sub { color: #B8C2E6; }
+body.dhub.daily-arena .dh-streak {
+  background-color: #1B2340;
+  border-color: rgba(129, 140, 248, .35);
+  color: #FFFFFF;
+}
+body.dhub.daily-arena .dh-streak b { color: #FFFFFF; }
+body.dhub.daily-arena .dh-streak-lbl { color: #C7D2FE; }
+body.dhub.daily-arena .dh-streak .flame { color: #FBBF24; display: inline-flex; }
+body.dhub.daily-arena .dh-top .sb-theme,
+html[data-theme="dark"] body.dhub.daily-arena .dh-top .sb-theme {
+  background-color: #1B2340;
+  border-color: rgba(129, 140, 248, .32);
+  color: #E0E7FF;
+}
+body.dhub.daily-arena .dh-top .sb-theme:hover,
+html[data-theme="dark"] body.dhub.daily-arena .dh-top .sb-theme:hover {
+  color: #FFFFFF;
+  border-color: #818CF8;
+}
+
+/* Hero 今日挑战叙事卡 */
+body.dhub.daily-arena .dh-main .hero {
+  background-color: #1A2242;
+  background-image: linear-gradient(135deg, rgba(79, 70, 229, .34) 0%, rgba(26, 34, 66, .96) 68%);
+  border: 1px solid rgba(129, 140, 248, .34);
+  border-radius: 22px;
+  padding: 24px 26px;
+  box-shadow: 0 18px 40px -24px rgba(0, 0, 0, .7);
+}
+body.dhub.daily-arena .hero h1 { color: #FFFFFF; }
+body.dhub.daily-arena .dh-date { color: #C7D2FE; }
+body.dhub.daily-arena .hero-sub { color: #D5DCFA; }
+body.dhub.daily-arena .dh-reset-line { color: #E0E7FF; margin-top: 8px; }
+body.dhub.daily-arena .dh-reset-clock {
+  color: #FFFFFF; background-color: rgba(15, 19, 36, .55);
+  border: 1px solid rgba(129, 140, 248, .28); border-radius: 8px; padding: 2px 8px;
+}
+body.dhub.daily-arena .ring::after { background-color: #1E2648; }
+body.dhub.daily-arena .ring span { color: #FFFFFF; }
+body.dhub.daily-arena .ring-lbl { color: #C7D2FE; }
+
+/* streak 里程碑进度条 */
+body.dhub.daily-arena .dp-milestones {
+  background-color: #161D35;
+  border: 1px solid rgba(129, 140, 248, .22);
+  border-radius: 18px; padding: 18px 20px; margin: 0 0 20px;
+}
+body.dhub.daily-arena .dp-ms-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+body.dhub.daily-arena .dp-ms-title { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: .95rem; color: #F4F6FF; }
+body.dhub.daily-arena .dp-ms-flame { color: #FBBF24; }
+body.dhub.daily-arena .dp-ms-count {
+  font-family: var(--disp); font-size: .88rem; color: #C7D2FE;
+  background-color: rgba(99, 102, 241, .18); border: 1px solid rgba(129, 140, 248, .32);
+  border-radius: 999px; padding: 2px 10px;
+}
+body.dhub.daily-arena .dp-ms-track {
+  height: 8px; border-radius: 999px; background-color: #283252; overflow: hidden;
+}
+body.dhub.daily-arena .dp-ms-fill {
+  height: 100%; width: 0; border-radius: 999px;
+  background-image: linear-gradient(90deg, #6366F1, #A5B4FC);
+  transition: width .3s ease;
+}
+body.dhub.daily-arena .dp-ms-nodes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+body.dhub.daily-arena .dp-ms-node {
+  display: flex; align-items: baseline; justify-content: center; gap: 4px;
+  background-color: #1C2444; border: 1px solid rgba(129, 140, 248, .22);
+  border-radius: 12px; padding: 9px 8px; color: #DCE3FF;
+}
+body.dhub.daily-arena .dp-ms-node b { font-family: var(--disp); font-size: 1.05rem; color: #FFFFFF; }
+body.dhub.daily-arena .dp-ms-node span { font-size: .78rem; font-weight: 700; color: #B8C2E6; }
+body.dhub.daily-arena .dp-ms-node.reached {
+  background-color: rgba(79, 70, 229, .32); border-color: #818CF8;
+  box-shadow: inset 0 0 0 1px rgba(165, 180, 252, .25);
+}
+body.dhub.daily-arena .dp-ms-node.current { border-color: #F59E0B; }
+
+/* 5 款游戏深色条目卡（与首页一致的深靛图标磁贴 + 白色线性图形） */
+body.dhub.daily-arena .dcard,
+html[data-theme="dark"] body.dhub.daily-arena .dcard {
+  background-color: #171E36;
+  border: 1px solid rgba(129, 140, 248, .22);
+  color: #FFFFFF;
+  box-shadow: 0 12px 28px -22px rgba(0, 0, 0, .8);
+}
+body.dhub.daily-arena .dcard:hover,
+html[data-theme="dark"] body.dhub.daily-arena .dcard:hover {
+  border-color: #818CF8;
+  box-shadow: 0 14px 32px -18px rgba(79, 70, 229, .45);
+}
+body.dhub.daily-arena .dcard.done,
+html[data-theme="dark"] body.dhub.daily-arena .dcard.done {
+  background-color: #152536;
+  border-color: rgba(74, 222, 128, .38);
+}
+body.dhub.daily-arena .dcard-ic {
+  background-color: #3730A3;
+  background-image: linear-gradient(145deg, #3730A3, #4F46E5);
+  border: 1px solid rgba(165, 180, 252, .35);
+}
+body.dhub.daily-arena .dcard-ic svg { stroke: #FFFFFF; fill: rgba(255, 255, 255, .14); }
+body.dhub.daily-arena .dcard-name { color: #FFFFFF; }
+body.dhub.daily-arena .dcard-blurb { color: #B8C2E6; }
+body.dhub.daily-arena .dcard-cta { color: #A5B4FC; display: inline-flex; align-items: center; gap: 6px; }
+body.dhub.daily-arena .dcard.done .dcard-cta {
+  background-color: rgba(34, 197, 94, .12);
+  border: 1px solid rgba(74, 222, 128, .32);
+  border-radius: 999px; padding: 5px 10px;
+}
+body.dhub.daily-arena .dcard-cta .ok { color: #4ADE80; }
+body.dhub.daily-arena .dcard-ic { position: relative; }
+body.dhub.daily-arena .dcard-ok-badge {
+  position: absolute; right: -6px; bottom: -6px; width: 22px; height: 22px;
+  border-radius: 50%; display: grid; place-items: center;
+  background-color: #15803D; border: 2px solid #171E36; color: #FFFFFF;
+}
+body.dhub.daily-arena .dcard-ok-badge svg { width: 13px; height: 13px; stroke: #FFFFFF !important; fill: none !important; }
+
+/* 底部自由练习次级入口 */
+body.dhub.daily-arena .dp-free { margin-top: 22px; }
+body.dhub.daily-arena .dp-free-link {
+  display: flex; align-items: center; gap: 14px; min-height: 44px;
+  padding: 16px 20px; border-radius: 18px; text-decoration: none;
+  background-color: rgba(23, 30, 54, .82); border: 1px dashed rgba(129, 140, 248, .36);
+  color: #F4F6FF; transition: border-color .15s ease, background-color .15s ease;
+}
+body.dhub.daily-arena .dp-free-link:hover { border-color: #818CF8; border-style: solid; background-color: #171E36; }
+body.dhub.daily-arena .dp-free-ic {
+  width: 42px; height: 42px; flex: none; border-radius: 12px;
+  display: grid; place-items: center; color: #C7D2FE;
+  background-color: rgba(99, 102, 241, .16); border: 1px solid rgba(129, 140, 248, .28);
+}
+body.dhub.daily-arena .dp-free-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+body.dhub.daily-arena .dp-free-title { font-family: var(--disp); font-weight: 800; font-size: 1rem; color: #FFFFFF; }
+body.dhub.daily-arena .dp-free-sub { font-size: .8rem; color: #B8C2E6; }
+body.dhub.daily-arena .dp-free-arrow { margin-left: auto; color: #A5B4FC; display: inline-flex; }
+
+/* 赛事榜与排行榜深色化（保证整页无白块割裂） */
+body.dhub.daily-arena .dh-ranks h2,
+body.dhub.daily-arena .tour-head h2 { color: #F4F6FF; }
+body.dhub.daily-arena .tour-clock { color: #FFFFFF; }
+body.dhub.daily-arena .tour-until { color: #B8C2E6; }
+body.dhub.daily-arena .tour-prize { background-color: #1B2340; border-color: rgba(129, 140, 248, .3); color: #F4F6FF; }
+body.dhub.daily-arena .rank-tabs .rtab,
+html[data-theme="dark"] body.dhub.daily-arena .rank-tabs .rtab {
+  background-color: #1C2340;
+  border-color: rgba(129, 140, 248, .26);
+  color: #DCE3FF;
+}
+body.dhub.daily-arena .rank-tabs .rtab:hover,
+html[data-theme="dark"] body.dhub.daily-arena .rank-tabs .rtab:hover {
+  border-color: #818CF8; color: #FFFFFF;
+}
+body.dhub.daily-arena .rank-tabs .rtab.on,
+html[data-theme="dark"] body.dhub.daily-arena .rank-tabs .rtab.on {
+  background-color: #4F46E5; border-color: #6366F1; color: #FFFFFF;
+}
+body.dhub.daily-arena .rank-panel,
+body.dhub.daily-arena .tour-board,
+html[data-theme="dark"] body.dhub.daily-arena .rank-panel,
+html[data-theme="dark"] body.dhub.daily-arena .tour-board {
+  background-color: #161D35; border-color: rgba(129, 140, 248, .22); color: #F4F6FF;
+}
+body.dhub.daily-arena .rhead { color: #B8C2E6; border-bottom-color: rgba(129, 140, 248, .18); }
+body.dhub.daily-arena .rrow { border-bottom-color: rgba(129, 140, 248, .14); color: #F4F6FF; }
+body.dhub.daily-arena .rrow.top1,
+html[data-theme="dark"] body.dhub.daily-arena .rrow.top1 {
+  background-image: linear-gradient(90deg, rgba(251, 191, 36, .14), transparent);
+}
+body.dhub.daily-arena .rname { color: #FFFFFF; }
+body.dhub.daily-arena .rtime, body.dhub.daily-arena .relo { color: #F4F6FF; }
+body.dhub.daily-arena .rgame, body.dhub.daily-arena .rsol { color: #B8C2E6; }
+body.dhub.daily-arena .rempty, body.dhub.daily-arena .rload { color: #B8C2E6; }
+body.dhub.daily-arena .rank-note, body.dhub.daily-arena .tour-note { color: #B8C2E6; }
+body.dhub.daily-arena .tour-me { color: #DCE3FF; }
+body.dhub.daily-arena .tour-me.muted { color: #B8C2E6; }
+body.dhub.daily-arena .tour-cta,
+html[data-theme="dark"] body.dhub.daily-arena .tour-cta {
+  background-color: #4F46E5; border: 1px solid #6366F1; color: #FFFFFF;
+  display: inline-flex; align-items: center; padding-top: 0; padding-bottom: 0;
+}
+body.dhub.daily-arena .tour-cta:hover,
+html[data-theme="dark"] body.dhub.daily-arena .tour-cta:hover { background-color: #4338CA; }
+
+/* 页脚与键盘焦点 */
+body.dhub.daily-arena .dh-foot { border-top-color: rgba(129, 140, 248, .18); }
+body.dhub.daily-arena .dh-foot a { color: #B8C2E6; }
+body.dhub.daily-arena .dh-foot a:hover { color: #C7D2FE; }
+body.dhub.daily-arena a:focus-visible,
+body.dhub.daily-arena button:focus-visible {
+  outline: 3px solid #818CF8; outline-offset: 3px;
+}
+@media (max-width: 720px) {
+  body.dhub.daily-arena .dh-main .hero { padding: 20px; gap: 16px; }
+  body.dhub.daily-arena .hero-r { align-self: flex-start; }
+}

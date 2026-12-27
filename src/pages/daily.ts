@@ -158,7 +158,7 @@ function renderRing(): void {
   $('ringTxt').textContent = `${n}/${CARDS.length}`;
   const ring = $('ring');
   ring.style.background =
-    `conic-gradient(#F59E0B ${pct * 3.6}deg, #E3E6F0 0deg)`;
+    `conic-gradient(#F59E0B ${pct * 3.6}deg, #283252 0deg)`;
   ring.classList.toggle('full', n === CARDS.length);
 }
 
@@ -175,7 +175,7 @@ function renderCards(): void {
     // data-i18n：i18n.js 的 MutationObserver 会自动翻译动态插入的节点，
     // 语言切换时也会跟着重译（无需手动监听）；内联 ${i18nT()} 保证首屏即译文。
     a.innerHTML = `
-      <span class="dcard-ic">${c.icon}</span>
+      <span class="dcard-ic">${c.icon}${done ? '<span class="dcard-ok-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>' : ''}</span>
       <span class="dcard-body">
         <span class="dcard-name" data-i18n="${c.nameKey}">${esc(i18nT(c.nameKey))}</span>
         <span class="dcard-blurb" data-i18n="${c.blurbKey}">${esc(i18nT(c.blurbKey))}</span>
@@ -186,6 +186,25 @@ function renderCards(): void {
   renderRing();
 }
 renderCards();
+
+/* ─── streak 里程碑进度（7 / 14 / 30 天；只读 cross-game 现有 streak，不改存储） ─── */
+const MILESTONE_DAYS = [7, 14, 30] as const;
+function renderStreakMilestones(): void {
+  let streak = 0;
+  try { streak = getDailyStreak(); } catch { /* private mode */ }
+  const txt = $('dpStreakTxt');
+  if (txt) txt.textContent = i18nT('common.streak_count', { count: String(streak) });
+  const fill = $('dpMsFill');
+  if (fill) fill.style.width = `${Math.min(100, Math.round((Math.min(streak, 30) / 30) * 100))}%`;
+  const nextTarget = MILESTONE_DAYS.find((m) => m > streak) ?? 30;
+  document.querySelectorAll<HTMLElement>('.dp-ms-node[data-days]').forEach((el) => {
+    const d = Number(el.dataset.days || '0');
+    const reached = streak >= d;
+    el.classList.toggle('reached', reached);
+    el.classList.toggle('current', !reached && d === nextTarget);
+  });
+}
+renderStreakMilestones();
 
 /* ─── 榜单 ─── */
 interface EloEntry { nickname: string; game: string; elo: number; tier: { name: string; emoji: string; color: string }; games: number; }
@@ -470,6 +489,7 @@ onI18nChange(() => {
   renderHeroCopy();
   renderTour();
   renderCards();
+  renderStreakMilestones();
   if (repaintRank) repaintRank();
 });
 
