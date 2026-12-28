@@ -10,10 +10,11 @@
   "brand": {
     "board_desc": "实时棋类对战",
     "math_desc": "数学益智游戏",
-    "memory_desc": "知识答题对战",
+    "memory_desc": "记忆训练游戏",
+    "recall_desc": "知识答题对战",
     "math_line": "NumeriDuel · 数学对决",
     "board_line": "BoardDuel · 棋盘对决",
-    "memory_line": "MemoryDuel · 知识对战",
+    "memory_line": "MemoryDuel · 记忆游戏",
     "explore_more": "探索更多"
   },
   "nav": {
@@ -416,7 +417,7 @@
     "f_family": "探索 Duel 系列",
     "f_board": "BoardDuel —— 棋牌对决",
     "f_math": "NumeriDuel —— 数学谜题游戏",
-    "f_memory": "MemoryDuel —— 知识对战",
+    "f_memory": "MemoryDuel —— 记忆游戏",
     "f_daily": "每日与段位",
     "f_me": "我的历程",
     "f_worksheets": "练习纸",
@@ -431,7 +432,8 @@
     "group_daily_acts": "每日活动",
     "group_ladder": "排位天梯",
     "group_all_games_plain": "全部游戏",
-    "btn_exchange": "🪙 兑换金币去除广告"
+    "btn_exchange": "🪙 兑换金币去除广告",
+    "f_recall": "RecallDuel —— 知识答题对战"
   },
   "mp": {
     "play_now": "立即开始",
@@ -448,7 +450,7 @@
     "explore_family": "探索 Duel 家族",
     "fam_board": "BoardDuel · 棋牌桌游",
     "fam_math": "NumeriDuel · 数学益智",
-    "fam_memory": "MemoryDuel · 知识对战",
+    "fam_memory": "MemoryDuel · 记忆游戏",
     "copy_line": "© 2026 NumeriDuel · 轻量 · 隐私优先 · 免费畅玩",
     "game_sudoku4": "数独 4×4",
     "game_sudoku9": "数独 9×9",

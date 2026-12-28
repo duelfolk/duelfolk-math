@@ -10,7 +10,8 @@
   "brand": {
     "board_desc": "Real-時間 board game battles",
     "math_desc": "算数 パズル games",
-    "memory_desc": "ナレッジクイズ対戦",
+    "memory_desc": "記憶力トレーニングゲーム",
+    "recall_desc": "知識クイズバトル",
     "math_line": "算数 デュエル",
     "board_line": "Board デュエル",
     "memory_line": "メモリー デュエル",
@@ -416,7 +417,7 @@
     "f_family": "Duel ファミリーを探索",
     "f_board": "BoardDuel —— ボード＆カードゲーム",
     "f_math": "NumeriDuel —— 数学パズルゲーム",
-    "f_memory": "MemoryDuel —— 知識バトル",
+    "f_memory": "MemoryDuel — 記憶ゲーム",
     "f_daily": "デイリー＆ランク",
     "f_me": "マイジャーニー",
     "f_worksheets": "プリント",
@@ -431,7 +432,8 @@
     "group_daily_acts": "デイリー活動",
     "group_ladder": "ランクラダー",
     "group_all_games_plain": "全ゲーム",
-    "btn_exchange": "🪙 コインを交換して広告を非表示に"
+    "btn_exchange": "🪙 コインを交換して広告を非表示に",
+    "f_recall": "RecallDuel — 知識クイズバトル"
   },
   "mp": {
     "play_now": "今すぐプレイ",
@@ -448,7 +450,7 @@
     "explore_family": "Duel ファミリーを見る",
     "fam_board": "BoardDuel · チェス＆カード",
     "fam_math": "NumeriDuel · 数学パズル",
-    "fam_memory": "MemoryDuel · 知識バトル",
+    "fam_memory": "MemoryDuel · 記憶ゲーム",
     "copy_line": "© 2026 NumeriDuel · 軽量 · プライバシー第一 · 無料",
     "game_sudoku4": "数独 4×4",
     "game_sudoku9": "数独 9×9",

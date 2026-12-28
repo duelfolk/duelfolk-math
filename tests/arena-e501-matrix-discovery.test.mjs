@@ -7,10 +7,15 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const LANGS = ['en', 'zh', 'ja', 'es', 'fr', 'de'];
-const TARGETS = ["board","memory"];
+const TARGETS = ["board","memory","recall"];
 const SOURCE = "numeriduel.com";
-const ORIGINS = { board: 'https://www.boardduel.com/', math: 'https://www.numeriduel.com/', memory: 'https://www.memoryduel.com/' };
-const HOSTS = { board: 'www.boardduel.com', math: 'www.numeriduel.com', memory: 'www.memoryduel.com' };
+const ORIGINS = {
+  "board": "https://www.boardduel.com/",
+  "math": "https://www.numeriduel.com/",
+  "memory": "https://www.memoryduel.com/",
+  "recall": "https://www.recallduel.com/"
+};
+const HOSTS = {"board":"www.boardduel.com","math":"www.numeriduel.com","memory":"www.memoryduel.com","recall":"www.recallduel.com"};
 
 function extractTag(html, tag, marker) {
   const markerIdx = html.indexOf(marker);
@@ -27,10 +32,10 @@ function extractTag(html, tag, marker) {
   throw new Error('unclosed tag ' + tag);
 }
 
-test('E5-01: homepage has inline SSR discovery strip with exactly the two sister-site cards and full UTM/lang', () => {
+test('E5-01: homepage has inline SSR discovery strip with all three sister-site cards and full UTM/lang', () => {
   const html = read('index.html');
   const strip = extractTag(html, 'section', 'data-mx-strip');
-  assert.equal((strip.match(/data-mx-link="/g) || []).length, 2);
+  assert.equal((strip.match(/data-mx-link="/g) || []).length, 3);
   for (const tk of TARGETS) {
     const m = strip.match(new RegExp('<a class="mx-card mx-card-' + tk + '"[^>]*href="([^"]+)"[^>]*>', ''));
     assert.ok(m, 'card for ' + tk);
@@ -48,7 +53,7 @@ test('E5-01: homepage has inline SSR discovery strip with exactly the two sister
   assert.ok(strip.includes('poster.svg'), 'local poster thumbnails referenced');
 });
 
-test('E5-01: drawer/sidebar has Game Matrix group with two cross-site links (>=44px CSS, noopener)', () => {
+test('E5-01: drawer/sidebar has Game Matrix group with three cross-site links (>=44px CSS, noopener)', () => {
   
   const src = read('src/pages/home-redesign.ts');
   const sbStart = src.indexOf('function sidebarHtml()');
@@ -56,7 +61,7 @@ test('E5-01: drawer/sidebar has Game Matrix group with two cross-site links (>=4
   assert.ok(sb.includes('matrixDrawerHtml()'));
   assert.ok(src.includes('data-mx-drawer-group'));
   const drawerFn = src.slice(src.indexOf('function matrixDrawerHtml'), src.indexOf('function matrixStripHtml'));
-  assert.equal((drawerFn.match(/data-mx-drawer-link=/g) || []).length, 2);
+  assert.equal((drawerFn.match(/data-mx-drawer-link=/g) || []).length, 3);
   
   const css = read('src/styles/matrix-discovery.css');
   assert.ok(css.includes('min-height: 44px'));
@@ -67,7 +72,7 @@ test('E5-01: all six-language copy keys exist in dict JSON without bumping dictV
   const cfgTitleKey = "math_home.f_family";
   for (const l of LANGS) {
     const d = JSON.parse(read('public/i18n/' + l + '.json'));
-    for (const k of ['brand.explore_more', 'brand.board_desc', 'brand.math_desc', 'brand.memory_desc', cfgTitleKey]) {
+    for (const k of ['brand.explore_more', 'brand.board_desc', 'brand.math_desc', 'brand.memory_desc', 'brand.recall_desc', cfgTitleKey]) {
       const v = k.split('.').reduce((o, p) => (o && typeof o === 'object' ? o[p] : undefined), d);
       assert.ok(typeof v === 'string' && v.trim().length > 0, l + ' missing ' + k);
     }

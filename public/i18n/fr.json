@@ -10,7 +10,8 @@
   "brand": {
     "board_desc": "Batailles de jeux de société en temps réel",
     "math_desc": "Jeux de puzzle mathématiques",
-    "memory_desc": "Batailles de quiz de connaissances",
+    "memory_desc": "Jeux d'entraînement de la mémoire",
+    "recall_desc": "Batailles de quiz de connaissances",
     "math_line": "Numeri Duel",
     "board_line": "Board Duel",
     "memory_line": "Memory Duel",
@@ -416,7 +417,7 @@
     "f_family": "Découvrez la famille Duel",
     "f_board": "BoardDuel — Jeux d’échecs et de cartes",
     "f_math": "NumeriDuel — Jeux de casse-tête mathématiques",
-    "f_memory": "MemoryDuel — Batailles de connaissances",
+    "f_memory": "MemoryDuel — Jeux de mémoire",
     "f_daily": "Quotidien et rangs",
     "f_me": "Mon parcours",
     "f_worksheets": "Feuilles d’exercices",
@@ -431,7 +432,8 @@
     "group_daily_acts": "Activités quotidiennes",
     "group_ladder": "Échelle de classement",
     "group_all_games_plain": "Tous les jeux",
-    "btn_exchange": "🪙 Échanger des pièces pour supprimer les pubs"
+    "btn_exchange": "🪙 Échanger des pièces pour supprimer les pubs",
+    "f_recall": "RecallDuel — Batailles de quiz de connaissances"
   },
   "mp": {
     "play_now": "Jouer maintenant",
@@ -448,7 +450,7 @@
     "explore_family": "Découvrez la famille Duel",
     "fam_board": "BoardDuel · Échecs et cartes",
     "fam_math": "NumeriDuel · Jeux de maths",
-    "fam_memory": "MemoryDuel · Batailles de connaissances",
+    "fam_memory": "MemoryDuel · Jeux de mémoire",
     "copy_line": "© 2026 NumeriDuel · Léger · Respect de la vie privée · Gratuit",
     "game_sudoku4": "Sudoku 4×4",
     "game_sudoku9": "Sudoku 9×9",
