@@ -14,6 +14,7 @@
 import { generate24Puzzle, type Difficulty } from './engine';
 import { isClassroom, ensureStudentCode, reportRound, opsFromExpression, skillsFromExpression } from '../_shared/teacher-track';
 import { genRoomCode } from '../_shared/room-code';
+import { i18nT } from '../_shared/i18n-t';
 
 export interface RaceEntry {
   name: string;
@@ -64,7 +65,7 @@ export interface CompCallbacks {
    * 2026-10-26 P0：24 点走自己的 competition.ts，共享 mp-client 的
    * mp_reconnect_* 提示条覆盖不到本页，故在此把状态抛给 index.ts。
    */
-  onReconnect?: (state: { show: boolean; failed: boolean; seconds: number }) => void;
+  onReconnect?: (state: { show: boolean; failed: boolean; seconds: number; text?: string }) => void;
 }
 
 /** 断线重连上限（与共享 mp-client 的 MP_RECONNECT_MAX 对齐）：退避 1→2→4→8s，共 5 次 */
@@ -134,6 +135,7 @@ export class Competition {
   private lastOps: string[] = [];
   private lastSkills: string[] = [];
   private cb: CompCallbacks;
+  private oppOfflineName: string | null = null;
   private diff: Difficulty = 'standard';
   private raceMax = 99;
 
@@ -283,11 +285,12 @@ export class Competition {
   }
 
   /** 重连提示条状态抛给 UI（index.ts 写 #compStatus）。failed=true 表示已放弃。 */
-  private setReconnectUI(show: boolean, failed = false, delayMs = 0): void {
+  private setReconnectUI(show: boolean, failed = false, delayMs = 0, text?: string): void {
     this.cb.onReconnect?.({
       show,
       failed,
       seconds: Math.max(1, Math.round(delayMs / 1000)),
+      ...(text ? { text } : {}),
     });
   }
 
@@ -357,6 +360,8 @@ export class Competition {
       }
       case 'new_round':
       case 'round_resume': {
+        this.oppOfflineName = null;
+        if (!this.reconnecting) this.setReconnectUI(false);
         /* P0（2026-10-26）：真实（非 demo）模式下 waiting 只在 submit() 里置 true，
            此前没有任何地方复位 —— 玩家答完第 1 轮后，第 2 轮起所有点击都被
            submit() 首行 `if (… || this.waiting …) return` 静默吞掉，一局只能答一题。
@@ -407,6 +412,19 @@ export class Competition {
         const text = typeof d.text === 'string' ? d.text : '';
         if (!text) break;
         this.cb.onChat({ name: d.name || 'Player', text, ts: d.ts || Date.now(), self: d.name === this.myName });
+        break;
+      }
+      case 'opponent_leave': {
+        this.oppOfflineName = typeof d.name === 'string' && d.name ? d.name : null;
+        if (!this.reconnecting) {
+          const who = this.oppOfflineName || i18nT('player.opp');
+          this.setReconnectUI(true, false, 0, who + ' · ' + i18nT('mg.g24_daily_offline'));
+        }
+        break;
+      }
+      case 'opponent_rejoined': {
+        this.oppOfflineName = null;
+        if (!this.reconnecting) this.setReconnectUI(false);
         break;
       }
       case 'player_left':

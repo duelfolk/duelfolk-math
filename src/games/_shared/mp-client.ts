@@ -293,6 +293,9 @@ export class MpShell {
   private manualClose = false;
   /** 处于重连握手期：抑制 room_joined / room_info 的「弹回房间视图」 */
   private reconnecting = false;
+  /** E7-07：对手掉线时的轻量标记（复用 #mpRecon，data-opp=1 区分本地重连提示） */
+  private oppOfflineName: string | null = null;
+  private oppBannerTimer: any = null;
   private raceMax = 99;
   private demoBots: number[] = [];
   private demoChatTimers: number[] = [];
@@ -741,6 +744,7 @@ export class MpShell {
   private setReconnectUI(show: boolean, failed = false, delayMs = 0): void {
     const el = this.root && this.root.querySelector('#mpRecon') as HTMLElement | null;
     if (!el) return;
+    el.dataset.opp = '0';
     if (!show) {
       el.dataset.show = '0';
       el.dataset.fail = '0';
@@ -752,6 +756,31 @@ export class MpShell {
     el.textContent = failed
       ? i18nT('mg.mp_reconnect_failed')
       : i18nT('mg.mp_reconnecting', { n: Math.max(1, Math.round(delayMs / 1000)) });
+  }
+
+  /** E7-07：写/清对手在线状态提示条。本地正在自动重连时让位给本地重连提示，不互相覆盖。 */
+  private setOpponentBanner(text: string | null): void {
+    if (this.reconnecting) return;
+    const el = this.root && this.root.querySelector('#mpRecon') as HTMLElement | null;
+    if (!el) return;
+    if (text === null) {
+      if (el.dataset.opp !== '1') return;
+      el.dataset.show = '0';
+      el.dataset.fail = '0';
+      el.dataset.opp = '0';
+      el.textContent = '';
+      return;
+    }
+    el.dataset.show = '1';
+    el.dataset.fail = '0';
+    el.dataset.opp = '1';
+    el.textContent = text;
+  }
+
+  private clearOpponentPresence(): void {
+    this.oppOfflineName = null;
+    if (this.oppBannerTimer) { clearTimeout(this.oppBannerTimer); this.oppBannerTimer = null; }
+    this.setOpponentBanner(null);
   }
 
   private send(obj: unknown): void {
@@ -784,6 +813,10 @@ export class MpShell {
 
   /* ===================== 消息分发 ===================== */
   private handleMsg(d: any): void {
+    // E7-07：新开局/断线恢复帧到达即清除对手离线轻量标记（adapter 消费与否都要清）
+    if (['new_round', 'round_resume', 'sudoku_new_game', 'sudoku_new_round', 'eqpyr_new_game', 'bulls_new_round', 'np_new_game'].includes(d.type)) {
+      this.clearOpponentPresence();
+    }
     switch (d.type) {
       case 'room_created':
       case 'room_joined':
@@ -853,6 +886,21 @@ export class MpShell {
         if (!text) break;
         const m: ChatMsg = { name: d.name || 'Player', text, ts: d.ts || Date.now(), self: d.name === this.myName };
         this.pushChat(m);
+        break;
+      }
+      case 'opponent_leave': {
+        this.oppOfflineName = typeof d.name === 'string' && d.name ? d.name : null;
+        if (this.oppBannerTimer) { clearTimeout(this.oppBannerTimer); this.oppBannerTimer = null; }
+        const who = this.oppOfflineName || i18nT('player.opp');
+        this.setOpponentBanner(who + ' · ' + i18nT('mg.g24_daily_offline'));
+        break;
+      }
+      case 'opponent_rejoined': {
+        this.oppOfflineName = null;
+        const who = typeof d.name === 'string' && d.name ? d.name : '';
+        this.setOpponentBanner((who ? who + ' · ' : '') + i18nT('mg.shared_keep_playing'));
+        if (this.oppBannerTimer) clearTimeout(this.oppBannerTimer);
+        this.oppBannerTimer = setTimeout(() => { this.oppBannerTimer = null; this.setOpponentBanner(null); }, 4000);
         break;
       }
       case 'player_left':
@@ -1146,6 +1194,7 @@ export class MpShell {
     /* 主动离开：取消待执行的重连并复位计数，避免"退出后又被自动拉回房间" */
     this.manualClose = true;
     this.reconnecting = false;
+    this.clearOpponentPresence();
     if (this.reconnectTimer) { window.clearTimeout(this.reconnectTimer); this.reconnectTimer = null; }
     this.reconnectAttempts = 0;
     this.setReconnectUI(false);
