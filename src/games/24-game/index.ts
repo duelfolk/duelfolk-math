@@ -27,6 +27,7 @@ import { Competition, isProdEnv } from './competition';
 import { initShareBindings } from './share';
 import { i18nT, onI18nChange } from '../_shared/i18n-t';
 import { playSfx, sfxOn, setSfx, unlockSfx } from '../../shared/sfx';
+import { emitArenaFeedback } from '../../shared/arena-feedback';
 import { labelSoundButton } from '../_shared/match-sound';
 import {
   computeUsedCardIndices,
@@ -455,6 +456,7 @@ function onWin(): void {
   saveScores();
   combo++;
   saveCombo();
+  emitArenaFeedback(combo >= 2 ? 'combo' : 'success', { combo });
   refreshTop();
   if (interval) {
     window.clearInterval(interval);

@@ -35,6 +35,7 @@ import {
   type Puzzle,
 } from './engine';
 import { playSfx } from '../../shared/sfx';
+import { emitArenaFeedback } from '../../shared/arena-feedback';
 import { bindLeaveCard, enterMatchMode, exitMatchToLobby } from '../_shared/match-guard';
 import { bindSoundButton, keepAudioAlive } from '../_shared/match-sound';
 import { createSudokuTimer, formatSudokuSec as fmt } from '../_shared/sudoku-kit/timer';
@@ -492,6 +493,7 @@ function place(v: number): void {
     st.flash.add(i);
     renderBoard();
     flashCell(i, 'shake', 400);
+    emitArenaFeedback('error', { targetEl: document.querySelector('.s9-board') as HTMLElement | null });
     if (st.mistakes >= MAX_MISTAKES) {
       window.setTimeout(() => resultDialog.endMistakes(), 500);
     }
@@ -549,6 +551,7 @@ function checkWin(): void {
   const complete = st.grid.every((v, i) => v === st.puzzle!.solution[i]);
   if (!complete) return;
   timer.stop();
+  emitArenaFeedback('win', { targetEl: document.querySelector('.s9-board') as HTMLElement | null });
   if (st.mode === 'timed') resultDialog.winTimed();
   else resultDialog.winSoloDaily();
 }
