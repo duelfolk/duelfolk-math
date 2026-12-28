@@ -38,9 +38,9 @@ export interface CompetitionUiDeps {
 }
 
 export function createCompetitionUi(comp: Competition, deps: CompetitionUiDeps) {
-  let compRecon: { failed: boolean; seconds: number } | null = null;
+  let compRecon: { failed: boolean; seconds: number; text?: string } | null = null;
 
-  function setCompRecon(state: { show: boolean; failed: boolean; seconds: number }): void {
+  function setCompRecon(state: { show: boolean; failed: boolean; seconds: number; text?: string }): void {
     const st = $('compStatus');
     if (!state.show) {
       compRecon = null;
@@ -55,12 +55,14 @@ export function createCompetitionUi(comp: Competition, deps: CompetitionUiDeps) 
       }
       return;
     }
-    compRecon = { failed: state.failed, seconds: state.seconds };
+    compRecon = { failed: state.failed, seconds: state.seconds, text: state.text };
     if (!st) return;
     st.setAttribute('data-live', '1');
-    st.textContent = state.failed
-      ? i18nT('mg.mp_reconnect_failed')
-      : i18nT('mg.mp_reconnecting', { n: state.seconds });
+    st.textContent = state.text
+      ? state.text
+      : state.failed
+        ? i18nT('mg.mp_reconnect_failed')
+        : i18nT('mg.mp_reconnecting', { n: state.seconds });
   }
 
   function clearRecon(): void {

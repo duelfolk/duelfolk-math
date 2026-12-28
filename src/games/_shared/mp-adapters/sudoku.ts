@@ -2,7 +2,7 @@
  * 数独家族竞赛适配器（sudoku / sudoku-6x6；killer-sudoku 对局页已下线，协议与 engine 保留）
  *
  * 双协议：
- * - CF DO：服务端推 sudoku_new_game{puzzle,solution[,cages,size]}，客户端逐格 sendAction('sudoku_place',...)，DO 校验
+ * - CF DO：服务端推 sudoku_new_game{puzzle[,cages,size]}（E7-05 起开局/续玩帧不再下发 solution），客户端逐格 sendAction('sudoku_place',...)，DO 权威校验
  * - SV 中继：服务端推 puzzle{puzzle[,cages]}，客户端本地解出 → shell.relaySubmit()，SV 仅计时
  *
  * 数独走 SV 时必须本地校验「无冲突」（即每行/列/宫格不重复 + 已填格=solution）；不能像 np 那样逐格上报
@@ -37,7 +37,7 @@ const BOX_SHAPE: Record<number, { r: number; c: number }> = {
 export function createSudokuAdapter(opts: SudokuAdapterOpts): MpAdapter {
   let grid: number[] = [];
   let puzzle: number[] = [];
-  let solution: number[] = [];      // SV 中继用：完整解（前端本地校验玩家输入 vs solution）
+  let solution: number[] = [];      // SV 中继本地校验用完整解；DO 模式 payload.solution 可缺省（已去答案），缺省落 [] 且 DO 点击/判分不读它
   let cells: HTMLElement[] = [];
   const myName = () => (typeof localStorage !== 'undefined' ? localStorage.getItem('mp_name') || '' : '');
 
@@ -218,7 +218,8 @@ export function createSudokuAdapter(opts: SudokuAdapterOpts): MpAdapter {
         return;
       }
       puzzle = (payload.puzzle && payload.puzzle.flat) ? payload.puzzle.flat() : (Array.isArray(payload.puzzle) ? payload.puzzle : new Array(opts.size * opts.size).fill(0));
-      // SV 中继模式没有自带 solution，需由房主记下（payload._solution 是 makeRacePuzzle 注入的；不显式发给服务端）
+      // SV 中继模式没有自带 solution，需由房主记下（payload._solution 是 makeRacePuzzle 注入的；不显式发给服务端）；
+      // DO 模式 E7-05 后开局/续玩帧无 solution → 落入 else 置 solution=[]，DO 作答与点击逻辑均不依赖它
       if (payload && Array.isArray(payload._solution)) {
         solution = payload._solution.slice();
       } else if (payload && payload.solution && Array.isArray(payload.solution.puzzle) === false && Array.isArray(payload.solution)) {
@@ -292,6 +293,15 @@ export function createSudokuAdapter(opts: SudokuAdapterOpts): MpAdapter {
         return true;
       }
 
+      if (msg.type === 'sudoku_timeout') {
+        // 回合超时复盘帧：复用既有 timeout 词条给过渡反馈；不读取帧内的复盘 solution 写入进行中状态
+        notifyPractice(_shell, i18nT('mg.mp_sudoku_board_timeout', {
+          round: Number(msg.round || (_shell as any).round || 1),
+          max: Number(msg.maxRounds || (_shell as any).maxRounds || 0),
+        }), 'warn');
+        return true;
+      }
+
       if (msg.type === 'sudoku_game_over') {
         if (isClassroom() && (_shell as any).room) {
           reportRound(String((_shell as any).room), {
@@ -303,7 +313,25 @@ export function createSudokuAdapter(opts: SudokuAdapterOpts): MpAdapter {
           });
         }
         clsRight = 0; clsWrong = 0; clsStart = 0;
-        return false;   // 交给外壳处理终局结算 / 下一盘
+        /* 单盘完成但房间 3s 后还要开下一盘：不能弹大结算层（showGameOver 会挡下一盘），
+           且 mp-client isRoundStart 不含 sudoku_game_over（返回 false 会被静默忽略）。
+           这里返回 true 消费掉，用棋盘上方轻量 note 给出胜负/平局与下一盘过渡反馈。
+           注意：只读 winner/winnerName/players，绝不把复盘 solution 写回局部 solution。 */
+        const players = Array.isArray(msg.players) ? msg.players : [];
+        const me = myName() || String((_shell as any).myName || '');
+        const selfIdx = players.findIndex((p: any) => p && p.name === me);
+        const isDraw = msg.winner === 'draw' || msg.winner === -1;
+        const isSelfWin = !isDraw && (
+          (me && msg.winnerName && msg.winnerName === me)
+          || (selfIdx >= 0 && (msg.winner === 0 || msg.winner === 1) && Number(msg.winner) === selfIdx)
+        );
+        const head = isDraw
+          ? i18nT('status.draw')
+          : isSelfWin
+            ? i18nT('mg.mp_you_won_short')
+            : i18nT('player.opp') + (msg.winnerName ? ': ' + String(msg.winnerName) : '');
+        notifyPractice(_shell, head + ' · ' + i18nT('mg.shared_keep_playing'), isSelfWin ? 'ok' : 'warn');
+        return true;
       }
       return false;
     },
