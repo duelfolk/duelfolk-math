@@ -1181,7 +1181,10 @@
     "mp_rematch_btn": "Revanche",
     "mp_rematch_waiting_btn": "En attente de l’adversaire…",
     "mp_rematch_progress": "Votes de revanche : {votes}/{total}",
-    "mp_rematch_hint": "La revanche commence dès que les deux joueurs ont voté."
+    "mp_rematch_hint": "La revanche commence dès que les deux joueurs ont voté.",
+    "mp_sudoku_indep_conflict": "Nombre en double dans une ligne, colonne ou boîte ; corrigez-le",
+    "mp_sudoku_indep_checking": "Grille envoyée — vérification en cours…",
+    "mp_sudoku_indep_reject": "Pas encore entièrement correct — continuez à vérifier"
   },
   "tn": {
     "title": "NumeriDuel · Tableau de bord enseignant",

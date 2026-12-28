@@ -1181,7 +1181,10 @@
     "mp_rematch_btn": "再戦する",
     "mp_rematch_waiting_btn": "相手の確認待ち…",
     "mp_rematch_progress": "再戦投票：{votes}/{total}",
-    "mp_rematch_hint": "両者が投票すると新しい対戦が始まります。"
+    "mp_rematch_hint": "両者が投票すると新しい対戦が始まります。",
+    "mp_sudoku_indep_conflict": "行・列・ブロックに同じ数字があります。修正してください",
+    "mp_sudoku_indep_checking": "提出しました。確認中…",
+    "mp_sudoku_indep_reject": "まだすべて正しくありません。続けて確認してください"
   },
   "tn": {
     "title": "NumeriDuel · 教師ダッシュボード",

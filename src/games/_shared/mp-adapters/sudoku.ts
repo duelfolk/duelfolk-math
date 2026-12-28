@@ -3,6 +3,7 @@
  *
  * 双协议：
  * - CF DO：服务端推 sudoku_new_game{puzzle[,cages,size]}（E7-05 起开局/续玩帧不再下发 solution），客户端逐格 sendAction('sudoku_place',...)，DO 权威校验
+ *   E8-04 起非 practice DO 盘带 independent:true：每人独立盘 + 本地冲突轻提示 + 静默 sudoku_place 草稿 + 填满无冲突自动 sudoku_submit。
  * - SV 中继：服务端推 puzzle{puzzle[,cages]}，客户端本地解出 → shell.relaySubmit()，SV 仅计时
  *
  * 数独走 SV 时必须本地校验「无冲突」（即每行/列/宫格不重复 + 已填格=solution）；不能像 np 那样逐格上报
@@ -34,11 +35,51 @@ const BOX_SHAPE: Record<number, { r: number; c: number }> = {
   9: { r: 3, c: 3 },
 };
 
+/**
+ * E8-04 纯函数：返回参与「行/列/宫重复」的所有格子下标集合（只读本地已填数字，不看答案）。
+ * 宫形状严格沿用 BOX_SHAPE（4=2×2、6=2×3 即 2 行 3 列、9=3×3），空格 0 不参与判重。
+ */
+export function findSudokuConflicts(gridArr: number[], size: number): Set<number> {
+  const shape = BOX_SHAPE[size] || BOX_SHAPE[9];
+  const bad = new Set<number>();
+  const checkGroup = (indices: number[]) => {
+    const byVal = new Map<number, number[]>();
+    for (const idx of indices) {
+      const v = gridArr[idx] || 0;
+      if (!v) continue;
+      const list = byVal.get(v);
+      if (list) list.push(idx); else byVal.set(v, [idx]);
+    }
+    for (const list of byVal.values()) {
+      if (list.length > 1) for (const idx of list) bad.add(idx);
+    }
+  };
+  for (let r = 0; r < size; r++) {
+    const idxs: number[] = [];
+    for (let c = 0; c < size; c++) idxs.push(r * size + c);
+    checkGroup(idxs);
+  }
+  for (let c = 0; c < size; c++) {
+    const idxs: number[] = [];
+    for (let r = 0; r < size; r++) idxs.push(r * size + c);
+    checkGroup(idxs);
+  }
+  for (let br = 0; br < size; br += shape.r) {
+    for (let bc = 0; bc < size; bc += shape.c) {
+      const idxs: number[] = [];
+      for (let r = br; r < br + shape.r; r++) for (let c = bc; c < bc + shape.c; c++) idxs.push(r * size + c);
+      checkGroup(idxs);
+    }
+  }
+  return bad;
+}
+
 export function createSudokuAdapter(opts: SudokuAdapterOpts): MpAdapter {
   let grid: number[] = [];
   let puzzle: number[] = [];
   let solution: number[] = [];      // SV 中继本地校验用完整解；DO 模式 payload.solution 可缺省（已去答案），缺省落 [] 且 DO 点击/判分不读它
   let cells: HTMLElement[] = [];
+  let noteFlashTimer: any = null;
   const myName = () => (typeof localStorage !== 'undefined' ? localStorage.getItem('mp_name') || '' : '');
 
   const render = (boardEl: HTMLElement, shell: MpShell, size: number, cages?: any) => {
@@ -89,6 +130,31 @@ export function createSudokuAdapter(opts: SudokuAdapterOpts): MpAdapter {
       }
       return false;
     };
+    /* E8-04 独立盘：本人输入态着色 + 本地行/列/宫重复红框提示（不阻断、不改题面格样式） */
+    const paintOwnCells = (): Set<number> => {
+      const bad = findSudokuConflicts(grid, size);
+      for (let i = 0; i < size * size; i++) {
+        const cell = cells[i];
+        if (!cell || puzzle[i]) continue;
+        if (bad.has(i)) {
+          cell.style.background = '#FEF2F2';
+          cell.style.color = '#B91C1C';
+          cell.style.outline = '2px solid #EF4444';
+          cell.style.outlineOffset = '-2px';
+        } else if (grid[i]) {
+          cell.style.background = '#EFF6FF';
+          cell.style.color = '#1D4ED8';
+          cell.style.outline = 'none';
+          cell.style.outlineOffset = '';
+        } else {
+          cell.style.background = '#F9FAFB';
+          cell.style.color = '#B45309';
+          cell.style.outline = 'none';
+          cell.style.outlineOffset = '';
+        }
+      }
+      return bad;
+    };
     for (let i = 0; i < size * size; i++) {
       const cell = document.createElement('div');
       const r = Math.floor(i / size), c = i % size;
@@ -99,19 +165,31 @@ export function createSudokuAdapter(opts: SudokuAdapterOpts): MpAdapter {
         (puzzle[i] ? 'background:#F3F4F6;color:#9CA3AF;' : 'background:#F9FAFB;color:#B45309;cursor:pointer;');
       cell.dataset.i = String(i);
       if (puzzle[i]) cell.textContent = String(puzzle[i]);
+      else if (grid[i]) cell.textContent = String(grid[i]);
       if (!puzzle[i]) {
         cell.addEventListener('click', () => {
           const cur = grid[i] || 0;
           const nv = ((cur + 1) % (max + 1));
           grid[i] = nv;
           cell.textContent = nv ? String(nv) : '';
-          if (!shell.relay) {
-            // DO 路径
-            if (nv) shell.sendAction({ type: 'sudoku_place', index: i, value: nv });
-            else shell.sendAction({ type: 'sudoku_place', index: i, value: 0 });
-          } else {
+          if (shell.relay) {
             // SV 中继路径：不发逐格，只本地判定胜负
             checkWin();
+            return;
+          }
+          // DO 路径：逐格 sudoku_place（独立盘下作为静默草稿同步，含擦除 value:0）
+          shell.sendAction({ type: 'sudoku_place', index: i, value: nv });
+          if (independentMode) {
+            const bad = paintOwnCells();
+            if (bad.size > 0) {
+              notifyPractice(shell, i18nT('mg.mp_sudoku_indep_conflict'), 'warn');
+            } else if (grid.every((v) => !!v)) {
+              // 全部非题面格已填且本地无重复 → 自动整盘提交验算
+              shell.sendAction({ type: 'sudoku_submit', grid: grid.slice() });
+              notifyPractice(shell, i18nT('mg.mp_sudoku_indep_checking'), 'ok');
+            } else {
+              clearPracticeNote(shell);
+            }
           }
         });
       }
@@ -134,6 +212,7 @@ export function createSudokuAdapter(opts: SudokuAdapterOpts): MpAdapter {
       rule: i18nT(shell.relay ? 'mg.mp_sudoku_relay_rule' : 'mg.mp_sudoku_grid_rule'),
     });
     boardEl.appendChild(hint);
+    if (independentMode) paintOwnCells();
   };
 
   /* 老师端学情：数独 competition 是「全班同一张盘」（服务端广播同一 puzzle，
@@ -146,12 +225,15 @@ export function createSudokuAdapter(opts: SudokuAdapterOpts): MpAdapter {
   /* practice 房间：同一道题、每人一张盘。此标记决定是否还要把别人的落子
      画到自己盘上 —— 共享盘时代靠广播别人的 index 来同步，练习房必须关掉。 */
   let practiceMode = false;
+  /* E8-04 非 practice 独立盘标记：仅当开局/恢复帧 explicit independent:true 且非 practice、非 relay 时为真 */
+  let independentMode = false;
 
   const fmtMs = (ms: number): string => (Number(ms) > 0 ? (Number(ms) / 1000).toFixed(1) + 's' : '0s');
 
-  /** 在牌桌上方贴一条轻量提示（每种场景复用同一个节点，避免刷屏） */
-  const notifyPractice = (shell: any, text: string, tone: 'ok' | 'warn'): void => {
+  /** 在牌桌上方贴一条轻量提示（所有提示场景复用同一个 .md-practice-note 节点，避免刷屏） */
+  const notifyPractice = (shell: any, text: string, tone: 'ok' | 'warn' | 'error'): void => {
     try {
+      if (noteFlashTimer) { clearTimeout(noteFlashTimer); noteFlashTimer = null; }
       const boardEl = shell && (shell as any).boardEl;
       if (!boardEl || !boardEl.parentElement) return;
       let el = boardEl.parentElement.querySelector('.md-practice-note') as HTMLElement | null;
@@ -161,9 +243,42 @@ export function createSudokuAdapter(opts: SudokuAdapterOpts): MpAdapter {
         boardEl.parentElement.insertBefore(el, boardEl);
       }
       el.textContent = text;
+      el.dataset.tone = tone;
+      const toneCss = tone === 'ok'
+        ? 'background:#ECFDF5;color:#047857'
+        : tone === 'error'
+          ? 'background:#FEF2F2;color:#B91C1C;box-shadow:0 0 0 3px rgba(239,68,68,.45)'
+          : 'background:#FFFBEB;color:#B45309';
       el.setAttribute('style',
-        'margin:8px 0;padding:9px 12px;border-radius:10px;font-weight:700;font-size:.85rem;'
-        + (tone === 'ok' ? 'background:#ECFDF5;color:#047857' : 'background:#FFFBEB;color:#B45309'));
+        'display:block;margin:8px 0;padding:9px 12px;border-radius:10px;font-weight:700;font-size:.85rem;' + toneCss);
+      if (tone === 'error') {
+        // 提交被拒：短暂醒目红框光晕后恢复柔和底色，节点保留不刷屏
+        noteFlashTimer = setTimeout(() => {
+          noteFlashTimer = null;
+          try { if (el && el.dataset.tone === 'error') el.style.boxShadow = 'none'; } catch { /* ignore */ }
+        }, 1500);
+      }
+    } catch { /* ignore */ }
+  };
+
+  const clearPracticeNote = (shell: any): void => {
+    try {
+      if (noteFlashTimer) { clearTimeout(noteFlashTimer); noteFlashTimer = null; }
+      const boardEl = shell && shell.boardEl;
+      if (!boardEl || !boardEl.parentElement) return;
+      const el = boardEl.parentElement.querySelector('.md-practice-note') as HTMLElement | null;
+      if (el) {
+        el.textContent = '';
+        el.dataset.tone = '';
+        el.setAttribute('style', 'display:none');
+      }
+    } catch { /* ignore */ }
+  };
+
+  const syncShellPlayers = (shell: any, players: unknown): void => {
+    if (!Array.isArray(players)) return;
+    try {
+      if (shell && typeof shell.syncPlayersScores === 'function') shell.syncPlayersScores(players);
     } catch { /* ignore */ }
   };
 
@@ -213,7 +328,10 @@ export function createSudokuAdapter(opts: SudokuAdapterOpts): MpAdapter {
     },
     renderRound(payload: any, _ctx: RoundCtx, boardEl: HTMLElement, shell: MpShell) {
       practiceMode = !!(payload && payload.practice);
+      independentMode = !!(payload && payload.independent && !practiceMode && !(shell && shell.relay));
+      clearPracticeNote(shell);
       if (payload && payload.waiting) {
+        independentMode = false;
         boardEl.innerHTML = `<p style="color:#6B7280;text-align:center;padding:40px 0">${i18nT('mg.mp_sudoku_waiting_host')}</p>`;
         return;
       }
@@ -228,25 +346,38 @@ export function createSudokuAdapter(opts: SudokuAdapterOpts): MpAdapter {
         solution = [];
       }
       grid = puzzle.slice();
+      /* E8-04 重连/续玩恢复：优先用本人 draftGrid 初始化草稿，强制题面格以 puzzle 为准；
+         draftGrid 缺失、长度不符或含非法数字时回退 puzzle.slice() */
+      const total = opts.size * opts.size;
+      const maxVal = MAX_BY_SIZE[opts.size] || 9;
+      if (independentMode && Array.isArray(payload.draftGrid) && payload.draftGrid.length === total
+          && payload.draftGrid.every((v: unknown) => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= maxVal)) {
+        grid = payload.draftGrid.map((v: number, i: number) => (puzzle[i] ? puzzle[i] : v));
+      }
       const cages = payload.cages || (payload.solution && payload.solution.cages);
       render(boardEl, shell, opts.size, cages);
     },
     onMessage(msg: any, _shell: MpShell): boolean {
       if (msg.type === 'sudoku_new_game' || msg.type === 'sudoku_new_round') {
-        // 新一盘：重置本盘统计；返回 false 让外壳 handleRoundMsg 兜底渲染
+        // 新一盘：重置本盘统计与独立盘标记；返回 false 让外壳 handleRoundMsg 兜底渲染
+        independentMode = !!(msg.independent && !msg.practice && !(_shell as any).relay);
         clsRight = 0; clsWrong = 0; clsStart = Date.now();
         return false;
       }
       if (msg.type === 'sudoku_placed') {
-        const i = msg.index ?? (msg.row != null && msg.col != null ? msg.row * opts.size + msg.col : -1);
-        if (i >= 0 && cells[i]) {
-          const v = msg.value || 0;
-          /* practice（每人一张盘）时别人填的格子与自己这张盘无关，
-           再画上来只会把对方的错误答案灌进本地 grid —— 这里必须挡住。 */
-        if (msg.player && msg.player !== myName() && !practiceMode) {
-            cells[i].textContent = v ? String(v) : '';
-            cells[i].style.color = '#16A34A';
-            grid[i] = v;
+        /* 独立盘下服务端不再逐格广播；混合期若收到残留 sudoku_placed 也绝不画到本人盘上。
+           practice 本人统计 / classroom 对错计数逻辑保持原样。 */
+        if (!independentMode) {
+          const i = msg.index ?? (msg.row != null && msg.col != null ? msg.row * opts.size + msg.col : -1);
+          if (i >= 0 && cells[i]) {
+            const v = msg.value || 0;
+            /* practice（每人一张盘）时别人填的格子与自己这张盘无关，
+               再画上来只会把对方的错误答案灌进本地 grid —— 这里必须挡住。 */
+            if (msg.player && msg.player !== myName() && !practiceMode) {
+              cells[i].textContent = v ? String(v) : '';
+              cells[i].style.color = '#16A34A';
+              grid[i] = v;
+            }
           }
         }
         // 老师端：统计本人填格对错（`correct` 由服务端权威判定，客户端无法虚报）
@@ -254,6 +385,12 @@ export function createSudokuAdapter(opts: SudokuAdapterOpts): MpAdapter {
           if (msg.correct) clsRight++;
           else clsWrong++;
         }
+        return true;
+      }
+      /* E8-04 整盘验算未通过：仅单发本人的通用失败帧（无格子字段），
+         不弹大结算层、不清棋盘，复用单节点轻提示并给短暂醒目样式。 */
+      if (msg.type === 'sudoku_submit_reject') {
+        notifyPractice(_shell, i18nT('mg.mp_sudoku_indep_reject'), 'error');
         return true;
       }
       /* ── 每人一张盘：本盘做完 / 本盘超时（服务端按考生各自的 deadline 判）──
@@ -294,7 +431,8 @@ export function createSudokuAdapter(opts: SudokuAdapterOpts): MpAdapter {
       }
 
       if (msg.type === 'sudoku_timeout') {
-        // 回合超时复盘帧：复用既有 timeout 词条给过渡反馈；不读取帧内的复盘 solution 写入进行中状态
+        // 回合超时复盘帧：同步轮末比分（若带 players），复用既有 timeout 词条给过渡反馈；不把复盘 solution 写入进行中状态
+        syncShellPlayers(_shell, msg.players);
         notifyPractice(_shell, i18nT('mg.mp_sudoku_board_timeout', {
           round: Number(msg.round || (_shell as any).round || 1),
           max: Number(msg.maxRounds || (_shell as any).maxRounds || 0),
@@ -317,6 +455,7 @@ export function createSudokuAdapter(opts: SudokuAdapterOpts): MpAdapter {
            且 mp-client isRoundStart 不含 sudoku_game_over（返回 false 会被静默忽略）。
            这里返回 true 消费掉，用棋盘上方轻量 note 给出胜负/平局与下一盘过渡反馈。
            注意：只读 winner/winnerName/players，绝不把复盘 solution 写回局部 solution。 */
+        syncShellPlayers(_shell, msg.players);
         const players = Array.isArray(msg.players) ? msg.players : [];
         const me = myName() || String((_shell as any).myName || '');
         const selfIdx = players.findIndex((p: any) => p && p.name === me);
@@ -334,6 +473,9 @@ export function createSudokuAdapter(opts: SudokuAdapterOpts): MpAdapter {
         return true;
       }
       return false;
+    },
+    dispose() {
+      if (noteFlashTimer) { clearTimeout(noteFlashTimer); noteFlashTimer = null; }
     },
   };
 }

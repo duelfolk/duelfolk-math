@@ -49,9 +49,9 @@ test('E1-06 ND six-language copy is non-empty, UTC-accurate and free of UTC+8 / 
   }
 });
 
-test('E1-06 ND static HTML keeps dictVersion:73 and UTC-safe skeleton hooks', () => {
+test('E1-06 ND static HTML keeps dictVersion:74 and UTC-safe skeleton hooks', () => {
   const html = fs.readFileSync(path.join(ROOT, 'daily/index.html'), 'utf8');
-  assert.ok(html.includes('dictVersion:73'), 'dictVersion must stay 73');
+  assert.ok(html.includes('dictVersion:74'), 'dictVersion must stay 74');
   assert.ok(html.includes('id="dateLine"'), 'dateLine present');
   assert.ok(html.includes('id="dailyResetClock"'), 'dailyResetClock present');
   assert.ok(html.includes('id="heroSub"'), 'heroSub id present');

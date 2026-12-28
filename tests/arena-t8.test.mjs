@@ -166,7 +166,7 @@ test('T8 N Cookie 胶囊 CSS 挂在共享 consent.css 之后且合规', () => {
   assert.ok(count >= 20, `consent-pill 覆盖页数过少：${count}`);
 });
 
-test('T8 N 铬层词典键无彩色 emoji 且 dictVersion=73 全站一致', () => {
+test('T8 N 铬层词典键无彩色 emoji 且 dictVersion=74 全站一致', () => {
   const keys = ['mp.coin_shop', 'mp.mp_daily_foot_myjourney', 'mp.mp_daily_foot_worksheets', 'mp.mp_daily_rank_elo',
     'mp.mp_me_foot_daily', 'mp.mp_me_foot_worksheets', 'mp.mp_me_privacy', 'mp.mp_ws_btn_print',
     'mg.shared_lobby', 'mg.shared_hint', 'mg.shared_auto_marks', 'mg.shared_notes'];
@@ -180,7 +180,7 @@ test('T8 N 铬层词典键无彩色 emoji 且 dictVersion=73 全站一致', () =
     }
   }
   for (const f of ['index.html', 'daily/index.html', 'me/index.html', 'games/sudoku/index.html', 'shop/index.html']) {
-    assert.ok(read(f).includes('dictVersion:73'), `${f} dictVersion 未同步到 73`);
+    assert.ok(read(f).includes('dictVersion:74'), `${f} dictVersion 未同步到 74`);
   }
   const gate = read('scripts/check-inmatch-geometry.mjs');
   assert.ok(gate.includes('GATE_COOKIE_STATES') && gate.includes("localStorage.setItem('duel_consent','granted')"));
