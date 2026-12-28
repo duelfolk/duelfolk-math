@@ -1181,7 +1181,10 @@
     "mp_rematch_btn": "再战一局",
     "mp_rematch_waiting_btn": "等待对手确认…",
     "mp_rematch_progress": "再战投票：{votes}/{total}",
-    "mp_rematch_hint": "双方确认后将立即开始新一局。"
+    "mp_rematch_hint": "双方确认后将立即开始新一局。",
+    "mp_sudoku_indep_conflict": "行、列或宫内有重复数字，请继续调整",
+    "mp_sudoku_indep_checking": "已提交，正在核对…",
+    "mp_sudoku_indep_reject": "尚未全部正确，请继续检查"
   },
   "tn": {
     "title": "NumeriDuel · 教师端",

@@ -15,7 +15,7 @@ test('E2-13 /daily/ 主容器带 daily-arena class，保留全部原有 href 与
   const html = read('daily/index.html');
   assert.ok(html.includes('<body class="dhub daily-arena">'), 'body 需带 daily-arena');
   assert.ok(html.includes('<meta name="theme-color" content="#F4F5F9" />'), '静态 theme-color #F4F5F9 不变');
-  assert.ok(html.includes('dictVersion:73'), 'dictVersion:73 不变');
+  assert.ok(html.includes('dictVersion:74'), 'dictVersion:74 已同步');
   for (const href of [
     'href="/"',
     'href="/games/24-game/lobby/"',

@@ -1181,7 +1181,10 @@
     "mp_rematch_btn": "Revancha",
     "mp_rematch_waiting_btn": "Esperando al rival…",
     "mp_rematch_progress": "Votos de revancha: {votes}/{total}",
-    "mp_rematch_hint": "La revancha comienza cuando ambos jugadores votan."
+    "mp_rematch_hint": "La revancha comienza cuando ambos jugadores votan.",
+    "mp_sudoku_indep_conflict": "Número repetido en una fila, columna o bloque; ajústalo",
+    "mp_sudoku_indep_checking": "Enviado; comprobando tu solución…",
+    "mp_sudoku_indep_reject": "Aún no está todo correcto; sigue revisando"
   },
   "tn": {
     "title": "NumeriDuel · Panel del docente",

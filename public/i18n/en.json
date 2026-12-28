@@ -1181,7 +1181,10 @@
     "mp_rematch_btn": "Rematch",
     "mp_rematch_waiting_btn": "Waiting for opponent…",
     "mp_rematch_progress": "Rematch votes: {votes}/{total}",
-    "mp_rematch_hint": "Both players must vote to start a rematch."
+    "mp_rematch_hint": "Both players must vote to start a rematch.",
+    "mp_sudoku_indep_conflict": "Duplicate number in a row, column or box — please adjust",
+    "mp_sudoku_indep_checking": "Grid submitted — checking your solution…",
+    "mp_sudoku_indep_reject": "Not all correct yet — keep checking and adjusting"
   },
   "tn": {
     "title": "NumeriDuel · Teacher dashboard",

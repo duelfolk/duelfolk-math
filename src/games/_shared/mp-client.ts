@@ -795,6 +795,24 @@ export class MpShell {
   /** adapter 用来发送任意答题动作 */
   sendAction(obj: unknown): void { this.send(obj); }
 
+  /**
+   * E8-04：把服务端帧携带的最新玩家分数合并进外壳 players 表并触发 onPlayersChanged。
+   * 供 adapter 消费掉的消息（如 sudoku_game_over / sudoku_timeout 被 adapter return true 消费）调用，
+   * 避免外壳因消息已消费而丢失轮末最新比分；合并保留未下发字段与不在本次数组中的既有玩家。
+   */
+  syncPlayersScores(players: any): void {
+    if (!Array.isArray(players)) return;
+    const incoming = this.absorbPlayers(players);
+    for (const name of Object.keys(incoming)) {
+      const prev = this.players[name];
+      const info = incoming[name];
+      this.players[name] = prev
+        ? { score: info.score, avatar: info.avatar || prev.avatar || null, nickname: info.nickname || prev.nickname || null }
+        : info;
+    }
+    this.cb.onPlayersChanged?.(this.players, this.isHost, this.room);
+  }
+
   private absorbPlayers(arr: any): Record<string, { score: number; avatar?: string | null; nickname?: string | null }> {
     const out: Record<string, { score: number; avatar?: string | null; nickname?: string | null }> = {};
     if (Array.isArray(arr)) arr.forEach((p: any) => {

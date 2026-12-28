@@ -323,3 +323,42 @@ for (const lang of Object.keys(B3A_REMATCH_ADDITIONS)) {
     ADDITIONS[lang][ns] = Object.assign(ADDITIONS[lang][ns] || {}, kv);
   }
 }
+
+/* E8-04 数独独立盘（非 practice DO）：本地冲突提示 / 自动提交核对中 / 提交未全对被拒提示，6 语言 */
+const E804_SUDOKU_ADDITIONS = {
+  en: { mg: {
+    mp_sudoku_indep_conflict: 'Duplicate number in a row, column or box — please adjust',
+    mp_sudoku_indep_checking: 'Grid submitted — checking your solution…',
+    mp_sudoku_indep_reject: 'Not all correct yet — keep checking and adjusting',
+  } },
+  zh: { mg: {
+    mp_sudoku_indep_conflict: '行、列或宫内有重复数字，请继续调整',
+    mp_sudoku_indep_checking: '已提交，正在核对…',
+    mp_sudoku_indep_reject: '尚未全部正确，请继续检查',
+  } },
+  ja: { mg: {
+    mp_sudoku_indep_conflict: '行・列・ブロックに同じ数字があります。修正してください',
+    mp_sudoku_indep_checking: '提出しました。確認中…',
+    mp_sudoku_indep_reject: 'まだすべて正しくありません。続けて確認してください',
+  } },
+  es: { mg: {
+    mp_sudoku_indep_conflict: 'Número repetido en una fila, columna o bloque; ajústalo',
+    mp_sudoku_indep_checking: 'Enviado; comprobando tu solución…',
+    mp_sudoku_indep_reject: 'Aún no está todo correcto; sigue revisando',
+  } },
+  fr: { mg: {
+    mp_sudoku_indep_conflict: 'Nombre en double dans une ligne, colonne ou boîte ; corrigez-le',
+    mp_sudoku_indep_checking: 'Grille envoyée — vérification en cours…',
+    mp_sudoku_indep_reject: 'Pas encore entièrement correct — continuez à vérifier',
+  } },
+  de: { mg: {
+    mp_sudoku_indep_conflict: 'Doppelte Zahl in Zeile, Spalte oder Block – bitte anpassen',
+    mp_sudoku_indep_checking: 'Übermittelt – Lösung wird geprüft…',
+    mp_sudoku_indep_reject: 'Noch nicht alles richtig – bitte weiter prüfen',
+  } },
+};
+for (const lang of Object.keys(E804_SUDOKU_ADDITIONS)) {
+  for (const [ns, kv] of Object.entries(E804_SUDOKU_ADDITIONS[lang])) {
+    ADDITIONS[lang][ns] = Object.assign(ADDITIONS[lang][ns] || {}, kv);
+  }
+}

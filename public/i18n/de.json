@@ -1136,7 +1136,10 @@
     "mp_rematch_btn": "Revanche",
     "mp_rematch_waiting_btn": "Warte auf Gegner…",
     "mp_rematch_progress": "Revanche-Stimmen: {votes}/{total}",
-    "mp_rematch_hint": "Die Revanche startet, sobald beide Spieler zugestimmt haben."
+    "mp_rematch_hint": "Die Revanche startet, sobald beide Spieler zugestimmt haben.",
+    "mp_sudoku_indep_conflict": "Doppelte Zahl in Zeile, Spalte oder Block – bitte anpassen",
+    "mp_sudoku_indep_checking": "Übermittelt – Lösung wird geprüft…",
+    "mp_sudoku_indep_reject": "Noch nicht alles richtig – bitte weiter prüfen"
   },
   "tn": {
     "title": "NumeriDuel · Lehrer-Dashboard",
