@@ -362,3 +362,18 @@ for (const lang of Object.keys(E804_SUDOKU_ADDITIONS)) {
     ADDITIONS[lang][ns] = Object.assign(ADDITIONS[lang][ns] || {}, kv);
   }
 }
+
+/* 4-site brand matrix alignment (MemoryDuel = memory games, RecallDuel = knowledge quiz) */
+const MATRIX_ADDITIONS = {
+  en: { brand: { memory_desc: 'Memory games & daily mix', recall_desc: 'Knowledge quiz battles' }, mp: { fam_memory: 'MemoryDuel · Memory Games' }, math_home: { f_memory: 'MemoryDuel — Memory Games', f_recall: 'RecallDuel — Knowledge Quiz Battles' } },
+  zh: { brand: { memory_desc: '记忆训练游戏', recall_desc: '知识答题对战', memory_line: 'MemoryDuel · 记忆游戏' }, mp: { fam_memory: 'MemoryDuel · 记忆游戏' }, math_home: { f_memory: 'MemoryDuel —— 记忆游戏', f_recall: 'RecallDuel —— 知识答题对战' } },
+  ja: { brand: { memory_desc: '記憶力トレーニングゲーム', recall_desc: '知識クイズバトル' }, mp: { fam_memory: 'MemoryDuel · 記憶ゲーム' }, math_home: { f_memory: 'MemoryDuel — 記憶ゲーム', f_recall: 'RecallDuel — 知識クイズバトル' } },
+  es: { brand: { memory_desc: 'Juegos de entrenamiento de memoria', recall_desc: 'Batallas de trivia de conocimiento' }, mp: { fam_memory: 'MemoryDuel · Juegos de memoria' }, math_home: { f_memory: 'MemoryDuel — Juegos de memoria', f_recall: 'RecallDuel — Batallas de trivia de conocimiento' } },
+  fr: { brand: { memory_desc: "Jeux d'entraînement de la mémoire", recall_desc: 'Batailles de quiz de connaissances' }, mp: { fam_memory: 'MemoryDuel · Jeux de mémoire' }, math_home: { f_memory: 'MemoryDuel — Jeux de mémoire', f_recall: 'RecallDuel — Batailles de quiz de connaissances' } },
+  de: { brand: { memory_desc: 'Gedächtnistrainings-Spiele', recall_desc: 'Wissens-Quiz-Kämpfe' }, mp: { fam_memory: 'MemoryDuel · Gedächtnisspiele' }, math_home: { f_memory: 'MemoryDuel — Gedächtnisspiele', f_recall: 'RecallDuel — Wissens-Quiz-Kämpfe' } },
+};
+for (const lang of Object.keys(MATRIX_ADDITIONS)) {
+  for (const [ns, kv] of Object.entries(MATRIX_ADDITIONS[lang])) {
+    ADDITIONS[lang][ns] = Object.assign(ADDITIONS[lang][ns] || {}, kv);
+  }
+}

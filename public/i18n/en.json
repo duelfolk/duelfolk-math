@@ -10,7 +10,8 @@
   "brand": {
     "board_desc": "Real-time board game battles",
     "math_desc": "Math puzzle games",
-    "memory_desc": "Knowledge quiz battles",
+    "memory_desc": "Memory games & daily mix",
+    "recall_desc": "Knowledge quiz battles",
     "math_line": "Numeri Duel",
     "board_line": "Board Duel",
     "memory_line": "Memory Duel",
@@ -416,7 +417,7 @@
     "f_family": "Explore the Duel family",
     "f_board": "BoardDuel — Chess & Card Games",
     "f_math": "NumeriDuel — Math Puzzle Games",
-    "f_memory": "MemoryDuel — Knowledge Battles",
+    "f_memory": "MemoryDuel — Memory Games",
     "f_daily": "Daily & Ranks",
     "f_me": "My Journey",
     "f_worksheets": "Worksheets",
@@ -431,7 +432,8 @@
     "group_daily_acts": "Daily activities",
     "group_ladder": "Rank ladder",
     "group_all_games_plain": "All games",
-    "btn_exchange": "🪙 Exchange coins for ad-free"
+    "btn_exchange": "🪙 Exchange coins for ad-free",
+    "f_recall": "RecallDuel — Knowledge Quiz Battles"
   },
   "mp": {
     "play_now": "Play now",
@@ -448,7 +450,7 @@
     "explore_family": "Explore the Duel family",
     "fam_board": "BoardDuel · Chess & Card Games",
     "fam_math": "NumeriDuel · Math Puzzle Games",
-    "fam_memory": "MemoryDuel · Knowledge Battles",
+    "fam_memory": "MemoryDuel · Memory Games",
     "copy_line": "© 2026 NumeriDuel · Paper-light · Privacy-first · Free to play",
     "game_sudoku4": "Sudoku 4×4",
     "game_sudoku9": "Sudoku 9×9",
