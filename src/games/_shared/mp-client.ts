@@ -274,8 +274,13 @@ export class MpShell {
   relay = false;
   /** 竞赛视图完全关闭（Leave / ✕）后的回调：用于恢复被隐藏的页面元素 */
   onClose?: () => void;
+  /** 房间模式（room_info / new_round / game_over 下发）：'duel' 才允许 rematch */
+  roomMode = '';
   /** 本回合是否已交卷（中继模式防重复提交） */
   private relayDone = false;
+  private rematchRequested = false;
+  private rematchVotes = 0;
+  private rematchTotal = 0;
 
   private players: Record<string, { score: number; avatar?: string | null; nickname?: string | null }> = {};
   private ws: WebSocket | null = null;
@@ -813,6 +818,8 @@ export class MpShell {
 
   /* ===================== 消息分发 ===================== */
   private handleMsg(d: any): void {
+    const msgMode = typeof d?.mode === 'string' ? d.mode : (typeof d?.room?.mode === 'string' ? d.room.mode : '');
+    if (msgMode) this.roomMode = msgMode;
     // E7-07：新开局/断线恢复帧到达即清除对手离线轻量标记（adapter 消费与否都要清）
     if (['new_round', 'round_resume', 'sudoku_new_game', 'sudoku_new_round', 'eqpyr_new_game', 'bulls_new_round', 'np_new_game'].includes(d.type)) {
       this.clearOpponentPresence();
@@ -828,6 +835,8 @@ export class MpShell {
            （leave() 里也复位了一处，覆盖不开新房的「离开」路径。） */
         this.relay = false;
         this.relayDone = false;
+        this.roomMode = msgMode;
+        this.resetRematchState();
         if (d.players) d.players.forEach((n: string) => (this.players[n] = { score: 0 }));
         this.players[this.myName] = { score: 0 };
         /* 重连握手期：服务端照常发 room_joined，但走 onRoomReady() → showRoomView()
@@ -880,6 +889,24 @@ export class MpShell {
         this.active = false;
         this.cb.onGameOver?.({ ranking: d.ranking || [], elo: Array.isArray(d.elo) ? d.elo : undefined });
         this.showGameOver(d);
+        break;
+      case 'rematch_vote':
+        this.rematchVotes = Number(d.votes) || 0;
+        this.rematchTotal = Number(d.total) || 0;
+        if (d.name && d.name === this.myName) this.rematchRequested = true;
+        this.renderRematchProgress();
+        break;
+      case 'rematch_started':
+        /* 双方投齐：服务端先广播 rematch_started 再发 new_round。
+           这里只关结算弹窗与投票状态、清上一局作答进度，绝不关 WS 或重开房；
+           棋盘重渲染与交互恢复由紧随其后的 new_round 驱动。 */
+        this.resetRematchState();
+        this.done = 0;
+        this.doneList = [];
+        this.mySubmitted = false;
+        this.waiting = false;
+        this.modalEl.classList.remove('show');
+        this.lobbyEl.classList.remove('show');
         break;
       case 'chat': {
         const text = typeof d.text === 'string' ? d.text : '';
@@ -941,6 +968,7 @@ export class MpShell {
   private handleRoundMsg(d: any): void {
     const isRoundStart = ['new_round', 'round_resume', 'sudoku_new_game', 'eqpyr_new_game', 'bulls_new_round', 'np_new_game'].includes(d.type);
     if (!isRoundStart) return;
+    this.resetRematchState();
     // 回合开始 → 收起 lobby 弹窗，露出牌桌
     this.lobbyEl.classList.remove('show');
     this.active = true;
@@ -1188,6 +1216,8 @@ export class MpShell {
        这是一次房间切换就让游戏彻底不可玩，故与其它状态一起在此复位。 */
     this.relay = false;
     this.relayDone = false;
+    this.roomMode = '';
+    this.resetRematchState();
     this.stopRandomMatch(true);
     this.resetRandomBtn();
     if (this.ping) { window.clearInterval(this.ping); this.ping = null; }
@@ -1305,6 +1335,41 @@ export class MpShell {
   }
 
   /* ===================== 结算弹窗 ===================== */
+  /** B3a：仅 DO 房间 24 点 duel、非观战、非 relay/demo 才展示再战入口（服务端协议同条件） */
+  canRematch(): boolean {
+    return this.adapter.gameType === '24' && this.roomMode === 'duel' && !this.relay && !this.spectator && !this.demo;
+  }
+
+  /** 发送 request_rematch 并进入防连点等待态；返回是否成功发出 */
+  requestRematch(): boolean {
+    if (!this.canRematch() || this.rematchRequested) return false;
+    if (!this.ws || this.ws.readyState !== 1) return false;
+    this.rematchRequested = true;
+    this.send({ type: 'request_rematch' });
+    this.renderRematchProgress();
+    return true;
+  }
+
+  private resetRematchState(): void {
+    this.rematchRequested = false;
+    this.rematchVotes = 0;
+    this.rematchTotal = 0;
+  }
+
+  private renderRematchProgress(): void {
+    const btn = this.modalEl.querySelector('#mpAgain') as HTMLButtonElement | null;
+    if (btn && this.rematchRequested) {
+      (btn as any).disabled = true;
+      btn.textContent = i18nT('mg.mp_rematch_waiting_btn');
+    }
+    const st = this.modalEl.querySelector('#mpRematchStatus') as HTMLElement | null;
+    if (st) {
+      st.textContent = this.rematchTotal > 0
+        ? i18nT('mg.mp_rematch_progress', { votes: this.rematchVotes, total: this.rematchTotal })
+        : i18nT('mg.mp_rematch_hint');
+    }
+  }
+
   private showRoundResult(d: any): void {
     const rk: RaceEntry[] = d.ranking || [];
     let html = `<h2 style="font-size:20px">🏁 Round ${d.round || this.round} Result</h2>`;
@@ -1322,6 +1387,7 @@ export class MpShell {
 
   private showGameOver(d: any): void {
     this.active = false;
+    this.resetRematchState();
     const rk: RaceEntry[] = d.ranking || [];
     let me: RaceEntry | null = null;
     for (const r of rk) if (r.name === this.myName) me = r;
@@ -1342,11 +1408,17 @@ export class MpShell {
       html += `<div class="mp-row${(i === 0 ? ' r1' : '') + (r.name === this.myName ? ' me' : '')}"><span class="mp-rank">#${rank}</span><span class="mp-av">🙂</span><span class="mp-name">${escapeHtml(r.name || '')}</span><span class="mp-time">${r.solved != null ? r.solved + ' solved' : ''}</span></div>`;
     }
     html += '</div>';
-    html += '<div class="row"><button class="mp-btn primary" id="mpAgain">🔁 Play Again</button><button class="mp-btn ghost" id="mpHome">Back</button></div>';
+    const rematchable = this.canRematch();
+    const againLabel = rematchable ? i18nT('mg.mp_rematch_btn') : i18nT('common.play_again');
+    html += `<div class="row"><button class="mp-btn primary" id="mpAgain">${escapeHtml(againLabel)}</button><button class="mp-btn ghost" id="mpHome">${escapeHtml(i18nT('mg.shared_back'))}</button></div>`;
+    if (rematchable) html += `<p class="sub" id="mpRematchStatus" aria-live="polite">${escapeHtml(i18nT('mg.mp_rematch_hint'))}</p>`;
     const box = this.modalEl.querySelector('#mpModalBox') as HTMLElement;
     box.innerHTML = html;
     this.modalEl.classList.add('show');
-    box.querySelector('#mpAgain')!.addEventListener('click', () => { this.modalEl.classList.remove('show'); this.openLobby(); });
+    box.querySelector('#mpAgain')!.addEventListener('click', () => {
+      if (rematchable) { this.requestRematch(); return; }
+      this.modalEl.classList.remove('show'); this.openLobby();
+    });
     box.querySelector('#mpHome')!.addEventListener('click', () => { this.modalEl.classList.remove('show'); this.close(); });
   }
 

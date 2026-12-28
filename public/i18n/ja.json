@@ -1177,7 +1177,11 @@
     "arena_fullscreen": "全画面",
     "arena_hint": "ヒント",
     "arena_answer": "答えを見る",
-    "arena_featured": "注目のピック"
+    "arena_featured": "注目のピック",
+    "mp_rematch_btn": "再戦する",
+    "mp_rematch_waiting_btn": "相手の確認待ち…",
+    "mp_rematch_progress": "再戦投票：{votes}/{total}",
+    "mp_rematch_hint": "両者が投票すると新しい対戦が始まります。"
   },
   "tn": {
     "title": "NumeriDuel · 教師ダッシュボード",

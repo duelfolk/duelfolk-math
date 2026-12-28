@@ -1177,7 +1177,11 @@
     "arena_fullscreen": "全屏",
     "arena_hint": "提示",
     "arena_answer": "查看答案",
-    "arena_featured": "精选推荐"
+    "arena_featured": "精选推荐",
+    "mp_rematch_btn": "再战一局",
+    "mp_rematch_waiting_btn": "等待对手确认…",
+    "mp_rematch_progress": "再战投票：{votes}/{total}",
+    "mp_rematch_hint": "双方确认后将立即开始新一局。"
   },
   "tn": {
     "title": "NumeriDuel · 教师端",

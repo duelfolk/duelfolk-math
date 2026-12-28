@@ -66,6 +66,10 @@ export interface CompCallbacks {
    * mp_reconnect_* 提示条覆盖不到本页，故在此把状态抛给 index.ts。
    */
   onReconnect?: (state: { show: boolean; failed: boolean; seconds: number; text?: string }) => void;
+  /** B3a：duel 24 点 rematch 投票进度（rematch_vote 帧） */
+  onRematchVote?: (p: { votes: number; total: number; voters: string[]; name?: string }) => void;
+  /** B3a：双方投齐（rematch_started 帧），随后的 new_round 负责重建棋盘 */
+  onRematchStarted?: () => void;
 }
 
 /** 断线重连上限（与共享 mp-client 的 MP_RECONNECT_MAX 对齐）：退避 1→2→4→8s，共 5 次 */
@@ -103,6 +107,12 @@ export class Competition {
   players: Record<string, { score: number; avatar?: string | null; nickname?: string | null }> = {};
   /** 观战者不参与作答，只读观看 */
   spectator = false;
+  /** 房间模式（room_info / new_round / game_over 下发）：仅 'duel' 支持 rematch */
+  roomMode = '';
+  /** 本端是否已投 rematch 票（防连点） */
+  rematchVoted = false;
+  private rematchVotes = 0;
+  private rematchTotal = 0;
 
   /** 统一解析服务端 players 数组（可能是裸名字串，也可能是 {name,score,avatar,nickname}）。
       服务端 getRoomInfo()/players() 都会带 avatar/nickname（P2 升级），这里保留下来供 UI 展示。 */
@@ -158,6 +168,26 @@ export class Competition {
   }
   get displayCap(): number {
     return this.demo ? 99 : this.maxPlayers;
+  }
+
+  /** B3a：本客户端固定 gameType='24' 且直连 DO；仅 duel 房非观战、非 demo 可 rematch */
+  get canRematch(): boolean {
+    return !this.demo && this.roomMode === 'duel' && !this.spectator;
+  }
+
+  /** 发送 { type: 'request_rematch' }，幂等防连点；成功发出返回 true */
+  requestRematch(): boolean {
+    if (!this.canRematch || this.rematchVoted) return false;
+    if (!this.ws || this.ws.readyState !== 1) return false;
+    this.rematchVoted = true;
+    this.send({ type: 'request_rematch' });
+    return true;
+  }
+
+  private resetRematchState(): void {
+    this.rematchVoted = false;
+    this.rematchVotes = 0;
+    this.rematchTotal = 0;
   }
 
   genRoomCode(): string {
@@ -318,10 +348,14 @@ export class Competition {
 
   /** 服务器消息分发（完整移植原协议，含 round_resume 断线续局） */
   private handleMsg(d: any): void {
+    const msgMode = typeof d?.mode === 'string' ? d.mode : (typeof d?.room?.mode === 'string' ? d.room.mode : '');
+    if (msgMode) this.roomMode = msgMode;
     switch (d.type) {
       case 'room_created':
       case 'room_joined':
         this.room = d.code;
+        this.roomMode = msgMode;
+        this.resetRematchState();
         this.players = {};
         if (d.players) d.players.forEach((n: string) => (this.players[n] = { score: 0 }));
         this.players[this.myName] = { score: 0 };
@@ -360,6 +394,7 @@ export class Competition {
       }
       case 'new_round':
       case 'round_resume': {
+        this.resetRematchState();
         this.oppOfflineName = null;
         if (!this.reconnecting) this.setReconnectUI(false);
         /* P0（2026-10-26）：真实（非 demo）模式下 waiting 只在 submit() 里置 true，
@@ -379,8 +414,8 @@ export class Competition {
           this.total = (d.players && d.players.length) || this.total || 1;
           this.done = 0;
           this.doneList = [];
-          this.mySubmitted = keepSubmitted;
         }
+        this.mySubmitted = keepSubmitted;
         this.cb.onRoundStart({ cards, round: this.round, maxRounds: this.maxRounds, timeLimit: this.timeLimit, players: d.players || [] });
         if (d.mode === 'competition') this.cb.onProgress({ doneCount: 0, total: this.total, done: [] });
         break;
@@ -405,7 +440,29 @@ export class Competition {
       case 'game_over':
       case 'race_over':
         this.active = false;
+        this.resetRematchState();
         this.cb.onGameOver({ ranking: d.ranking || [], elo: Array.isArray(d.elo) ? d.elo : undefined });
+        break;
+      case 'rematch_vote':
+        this.rematchVotes = Number(d.votes) || 0;
+        this.rematchTotal = Number(d.total) || 0;
+        if (d.name && d.name === this.myName) this.rematchVoted = true;
+        this.cb.onRematchVote?.({
+          votes: this.rematchVotes,
+          total: this.rematchTotal,
+          voters: Array.isArray(d.voters) ? d.voters : [],
+          name: typeof d.name === 'string' ? d.name : undefined,
+        });
+        break;
+      case 'rematch_started':
+        /* 只清投票与上一局作答残留并通知 UI 关结算层，不关 WS、不重开房；
+           随后的 new_round 会触发 onRoundStart 重渲染新牌面并恢复作答。 */
+        this.resetRematchState();
+        this.done = 0;
+        this.doneList = [];
+        this.mySubmitted = false;
+        this.waiting = false;
+        this.cb.onRematchStarted?.();
         break;
       case 'chat': {
         // H1: 服务端广播同房所有人（含发送者自己），故无需本地回声
@@ -477,6 +534,8 @@ export class Competition {
     this.waiting = false;
     this.spectator = false;
     this.spectatorCount = 0;
+    this.roomMode = '';
+    this.resetRematchState();
     /* 主动离开：取消待执行的重连并复位计数，避免「退出后又被自动拉回房间」 */
     this.manualClose = true;
     this.reconnecting = false;

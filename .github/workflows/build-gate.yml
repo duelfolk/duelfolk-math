@@ -125,6 +125,18 @@ jobs:
       - name: Arena component contract gate (E4-07)
         run: node scripts/check-arena-component-contract.mjs
 
+      # 冷启动 CLS <= 0.1 与 6 语言无混杂门禁（本地静态 dist + 无头 Chrome CDP，零新增依赖）
+      - name: Cold-start CLS & language gate
+        run: node scripts/check-cold-start.mjs --out=cold-start-report.json
+
+      - name: Upload cold-start report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cold-start-report
+          path: cold-start-report.json
+          if-no-files-found: warn
+
   # 对局沉浸布局几何门禁：需要构建产物 + 无头浏览器，故独立 job（可单独重跑）
   inmatch-gate:
     needs: build
