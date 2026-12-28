@@ -278,3 +278,48 @@ for (const lang of Object.keys(E104_CHROME_REVISIONS)) {
     ADDITIONS[lang][ns] = Object.assign(ADDITIONS[lang][ns] || {}, kv);
   }
 }
+
+/* Phase 6 B3a：24 点 duel rematch（再战）前端入口与投票等待提示，6 语言补齐 */
+const B3A_REMATCH_ADDITIONS = {
+  en: { mg: {
+    mp_rematch_btn: 'Rematch',
+    mp_rematch_waiting_btn: 'Waiting for opponent…',
+    mp_rematch_progress: 'Rematch votes: {votes}/{total}',
+    mp_rematch_hint: 'Both players must vote to start a rematch.',
+  } },
+  zh: { mg: {
+    mp_rematch_btn: '再战一局',
+    mp_rematch_waiting_btn: '等待对手确认…',
+    mp_rematch_progress: '再战投票：{votes}/{total}',
+    mp_rematch_hint: '双方确认后将立即开始新一局。',
+  } },
+  ja: { mg: {
+    mp_rematch_btn: '再戦する',
+    mp_rematch_waiting_btn: '相手の確認待ち…',
+    mp_rematch_progress: '再戦投票：{votes}/{total}',
+    mp_rematch_hint: '両者が投票すると新しい対戦が始まります。',
+  } },
+  es: { mg: {
+    mp_rematch_btn: 'Revancha',
+    mp_rematch_waiting_btn: 'Esperando al rival…',
+    mp_rematch_progress: 'Votos de revancha: {votes}/{total}',
+    mp_rematch_hint: 'La revancha comienza cuando ambos jugadores votan.',
+  } },
+  fr: { mg: {
+    mp_rematch_btn: 'Revanche',
+    mp_rematch_waiting_btn: 'En attente de l’adversaire…',
+    mp_rematch_progress: 'Votes de revanche : {votes}/{total}',
+    mp_rematch_hint: 'La revanche commence dès que les deux joueurs ont voté.',
+  } },
+  de: { mg: {
+    mp_rematch_btn: 'Revanche',
+    mp_rematch_waiting_btn: 'Warte auf Gegner…',
+    mp_rematch_progress: 'Revanche-Stimmen: {votes}/{total}',
+    mp_rematch_hint: 'Die Revanche startet, sobald beide Spieler zugestimmt haben.',
+  } },
+};
+for (const lang of Object.keys(B3A_REMATCH_ADDITIONS)) {
+  for (const [ns, kv] of Object.entries(B3A_REMATCH_ADDITIONS[lang])) {
+    ADDITIONS[lang][ns] = Object.assign(ADDITIONS[lang][ns] || {}, kv);
+  }
+}

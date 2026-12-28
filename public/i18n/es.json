@@ -1177,7 +1177,11 @@
     "arena_fullscreen": "Pantalla completa",
     "arena_hint": "Pista",
     "arena_answer": "Ver solución",
-    "arena_featured": "Destacado"
+    "arena_featured": "Destacado",
+    "mp_rematch_btn": "Revancha",
+    "mp_rematch_waiting_btn": "Esperando al rival…",
+    "mp_rematch_progress": "Votos de revancha: {votes}/{total}",
+    "mp_rematch_hint": "La revancha comienza cuando ambos jugadores votan."
   },
   "tn": {
     "title": "NumeriDuel · Panel del docente",

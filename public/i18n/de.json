@@ -1132,7 +1132,11 @@
     "arena_fullscreen": "Vollbild",
     "arena_hint": "Hinweis",
     "arena_answer": "Lösung zeigen",
-    "arena_featured": "Empfohlen"
+    "arena_featured": "Empfohlen",
+    "mp_rematch_btn": "Revanche",
+    "mp_rematch_waiting_btn": "Warte auf Gegner…",
+    "mp_rematch_progress": "Revanche-Stimmen: {votes}/{total}",
+    "mp_rematch_hint": "Die Revanche startet, sobald beide Spieler zugestimmt haben."
   },
   "tn": {
     "title": "NumeriDuel · Lehrer-Dashboard",

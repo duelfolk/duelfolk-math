@@ -543,6 +543,7 @@ const comp = new Competition({
     comp.timeLimit = timeLimit;
     compEnterGame();
     ui.closeLobby();
+    $('overlay')?.classList.remove('show');
     ui.clearRecon();
     const cs = $('compStatus');
     if (cs) {
@@ -561,6 +562,8 @@ const comp = new Competition({
   onGameOver: (p) => {
     ui.showRaceGameOver(p);
   },
+  onRematchVote: (p) => ui.renderRematchVote(p),
+  onRematchStarted: () => ui.handleRematchStarted(),
   onTimer: (left) => ui.updateCompTimer(left),
   onError: (msg) => {
     const e = $('lobbyErr');

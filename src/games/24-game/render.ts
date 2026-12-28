@@ -443,7 +443,7 @@ export function eloBlockHtml(elo: EloEntry[] | undefined, demo: boolean, myName:
 
 export function raceGameOverHtml(
   d: { ranking: RaceEntry[]; elo?: EloEntry[] },
-  o: { myName: string; displayCap: number; demo: boolean },
+  o: { myName: string; displayCap: number; demo: boolean; canRematch?: boolean },
 ): { html: string; me: RaceEntry | null } {
   const rk = d.ranking || [];
   let me: RaceEntry | null = null;
@@ -465,9 +465,13 @@ export function raceGameOverHtml(
       `<span class="fr-rank">#${rank}</span><span class="fr-name">${escHtml(r.name || '')}</span>` +
       `<span class="fr-score">${r.solved != null ? r.solved + ' solved' : ''}${r.ok ? ' · ' + fmtTime(r.time || 0) : ''}</span></div>`;
   }
+  const againLabel = o.canRematch ? i18nT('mg.mp_rematch_btn') : i18nT('common.play_again');
   html +=
-    '</div><div class="row"><button class="btn primary" id="goAgain">🔁 Play Again</button>' +
+    `</div><div class="row"><button class="btn primary" id="goAgain">${escHtml(againLabel)}</button>` +
     '<button class="btn ghost" id="goShare">🔗 Share Results</button>' +
-    '<button class="btn ghost" id="goHome">Back</button></div>';
+    `<button class="btn ghost" id="goHome">${escHtml(i18nT('mg.shared_back'))}</button></div>`;
+  if (o.canRematch) {
+    html += `<p class="sub" id="goRematchStatus" aria-live="polite">${escHtml(i18nT('mg.mp_rematch_hint'))}</p>`;
+  }
   return { html, me };
 }

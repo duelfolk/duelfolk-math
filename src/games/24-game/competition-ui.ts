@@ -336,15 +336,41 @@ export function createCompetitionUi(comp: Competition, deps: CompetitionUiDeps) 
     }, 2200);
   }
 
+  function renderRematchProgress(p?: { votes: number; total: number }): void {
+    const btn = $<HTMLButtonElement>('goAgain');
+    if (btn && comp.rematchVoted) {
+      btn.disabled = true;
+      btn.textContent = i18nT('mg.mp_rematch_waiting_btn');
+    }
+    const st = $('goRematchStatus');
+    if (st) {
+      st.textContent = p && p.total > 0
+        ? i18nT('mg.mp_rematch_progress', { votes: p.votes, total: p.total })
+        : i18nT('mg.mp_rematch_hint');
+    }
+  }
+
+  function handleRematchStarted(): void {
+    /* 关闭结算弹层并清投票提示；WS 保持连接，棋盘由随后的 new_round 重建 */
+    $('overlay')?.classList.remove('show');
+    const st = $('goRematchStatus');
+    if (st) st.textContent = '';
+  }
+
   function showRaceGameOver(d: { ranking: RaceEntry[]; elo?: (import('./competition').EloEntry)[] }): void {
     comp.active = false;
     deps.onCompGameOver();
-    const { html, me } = raceGameOverHtml(d, { myName: comp.myName, displayCap: comp.displayCap, demo: comp.demo });
+    const canRematch = comp.canRematch;
+    const { html, me } = raceGameOverHtml(d, { myName: comp.myName, displayCap: comp.displayCap, demo: comp.demo, canRematch });
     const rk = d.ranking || [];
     const m = $('modal');
     if (m) m.innerHTML = html;
     $('overlay')?.classList.add('show');
     $('goAgain')?.addEventListener('click', () => {
+      if (canRematch) {
+        if (comp.requestRematch()) renderRematchProgress();
+        return;
+      }
       $('overlay')?.classList.remove('show');
       openLobby();
     });
@@ -489,6 +515,8 @@ export function createCompetitionUi(comp: Competition, deps: CompetitionUiDeps) 
     renderRaceProgress,
     showRaceRoundResult,
     showRaceGameOver,
+    renderRematchVote: renderRematchProgress,
+    handleRematchStarted,
     hasPendingRoom: () => pendingRoomCode.length > 0,
     initRoomFromUrl,
     bindEvents,

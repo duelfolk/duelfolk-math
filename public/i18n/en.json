@@ -1177,7 +1177,11 @@
     "arena_fullscreen": "Full screen",
     "arena_hint": "Hint",
     "arena_answer": "Show answer",
-    "arena_featured": "Featured"
+    "arena_featured": "Featured",
+    "mp_rematch_btn": "Rematch",
+    "mp_rematch_waiting_btn": "Waiting for opponent…",
+    "mp_rematch_progress": "Rematch votes: {votes}/{total}",
+    "mp_rematch_hint": "Both players must vote to start a rematch."
   },
   "tn": {
     "title": "NumeriDuel · Teacher dashboard",
