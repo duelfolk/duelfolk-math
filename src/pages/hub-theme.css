@@ -1,3 +1,6 @@
+/* ND 站色（2026-12-29 批 1）：daily / me / shop / worksheets 四页共用的 --site-mark 站点来源（经各页 CSS @import 本文件）；不进 fe-shared tokens */
+:root { --site-mark: #EA580C; }
+
 /* ============================================================
  * NumeriDuel · Daily / Me / Shop / Worksheets 顶栏主题切换按钮
  * ------------------------------------------------------------

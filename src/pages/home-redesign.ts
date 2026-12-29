@@ -266,7 +266,7 @@ function sidebarHtml(): string {
   
   return `
     <div class="sb-top">
-      <a class="logo" href="/">Numeri<b>Duel</b></a>
+      <a class="logo" href="/"><svg class="mk" viewBox="0 0 64 64" width="20" height="20" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="var(--site-mark,#EA580C)"/><path d="M14 14 H48 L14 48 Z" fill="#fff"/><path d="M50 16 V50 H16 Z" fill="#fff" opacity=".55"/></svg><span>NumeriDuel</span></a>
       <button class="sb-collapse" id="sbCollapse" title="Collapse sidebar" aria-label="Collapse sidebar" data-i18n-title="math_home.sb_collapse" data-i18n-aria-label="math_home.sb_collapse">«</button>
     </div>
     <div class="sb-login">
@@ -457,7 +457,7 @@ function topbarHtml(): string {
     <button class="burger" id="burger" aria-label="Open navigation" data-i18n-aria-label="math_home.burger_aria" aria-expanded="false">
       <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
-    <a class="logo" href="/">Numeri<b>Duel</b></a>
+    <a class="logo" href="/"><svg class="mk" viewBox="0 0 64 64" width="20" height="20" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="var(--site-mark,#EA580C)"/><path d="M14 14 H48 L14 48 Z" fill="#fff"/><path d="M50 16 V50 H16 Z" fill="#fff" opacity=".55"/></svg><span>NumeriDuel</span></a>
     <div class="tb-lang" data-lang-switcher></div>
   `;
 }

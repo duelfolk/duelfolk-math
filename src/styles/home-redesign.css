@@ -1,3 +1,6 @@
+/* ND 站色（2026-12-29 批 1）：字标符号底版 var(--site-mark) 的站点唯一来源；不进 fe-shared tokens（防与 BD 默认色串） */
+:root { --site-mark: #EA580C; }
+
 /* ============================================================
  * NumeriDuel 主页重构样式 · papergames 浅色版（2026-09-23）
  * ------------------------------------------------------------
@@ -81,14 +84,15 @@ body.home-v2 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden
   transition: width .22s ease, transform .22s ease;
 }
 .home-v2 .sb-top { display: flex; align-items: center; gap: 10px; padding: 2px 6px 14px; }
+/* 2026-12-29 批 1 字标：20×20 站色符号（svg.mk，底版 var(--site-mark)）+ gap 8 + Space Grotesk 700 20px 单色词标
+   （--text-strong），取消 .logo b 双色；整块 44px 可点区，-8px 外边距保持视觉左对齐。≤640 词标 19px。 */
 .home-v2 .logo {
-  font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; line-height: 1;
-  white-space: nowrap; color: var(--ink);
-  /* 🔴 触摸目标 ≥44px（生产 CDP 实测 topbar 版 18.4px / sidebar 版 20.8px）；
-     用 inline-flex + 垂直内边距撑开，字号与视觉不变。 */
-  display: inline-flex; align-items: center; min-height: 44px;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 8px; margin-left: -8px;
+  font-family: var(--font-display); font-weight: 700; font-size: 20px; line-height: 1; letter-spacing: -.02em;
+  white-space: nowrap; color: var(--text-strong, #15132E); text-decoration: none;
 }
-.home-v2 .logo b { color: var(--indigo); font-weight: 800; }
+.home-v2 .logo .mk { width: 20px; height: 20px; flex: none; display: block; }
+@media (max-width: 640px) { .home-v2 .logo { font-size: 19px; } }
 .home-v2 .sb-collapse {
   margin-left: auto; flex: none; width: 44px; height: 44px; border-radius: 8px;
   border: 1px solid var(--line); background: #fff; color: var(--mute);
@@ -481,7 +485,7 @@ body.rail .main { margin-left: var(--sb-rail); }
     border-radius: 10px; display: grid; place-items: center;
   }
   body.home-v2 .burger svg { width: 18px; height: 18px; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
-  body.home-v2 .topbar .logo { font-size: 1.15rem; }
+  /* 字标字号统一由 .home-v2 .logo 主规则管（≤640 19px），此处不再单独覆盖 */
   body.home-v2 .topbar .btn-login { margin-left: auto; flex: none; padding: 8px 16px; }
   /* 移动端顶栏的语言切换器挂点：推到右缘，与汉堡/Logo 同一行 */
   body.home-v2 .topbar .tb-lang { margin-left: auto; display: inline-flex; align-items: center; }
@@ -533,6 +537,7 @@ html[data-theme="dark"] body.home-v2 {
   --paper-grid:   rgba(255, 255, 255, .05);
   --paper-grid-2: rgba(255, 255, 255, .07);
   --ink:          #ECECF6;
+  --text-strong:  #ECECF6;
   --mute:         #A6AAC6;
   --mute-2:       #6F739A;
   --line:         #26283F;

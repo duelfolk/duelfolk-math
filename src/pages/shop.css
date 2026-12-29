@@ -13,8 +13,13 @@ body.shop-hub {
 }
 /* ── 头部（与 Me / Daily Hub 同构）── */
 .dh-top { display: flex; align-items: center; gap: 14px; padding: 14px 4vw; }
-.dh-brand { font-size: 1.25rem; font-weight: 800; text-decoration: none; color: var(--ink); }
-.dh-brand b { color: var(--indigo); } .dh-brand i { font-style: normal; color: var(--amber); }
+.dh-brand {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+  font-family: var(--font-display, 'Space Grotesk', system-ui, sans-serif); font-weight: 700; font-size: 20px; line-height: 1; letter-spacing: -.02em;
+  color: var(--text-strong, #15132E); text-decoration: none; white-space: nowrap;
+}
+.dh-brand .mk { width: 20px; height: 20px; flex: none; display: block; }
+@media (max-width: 640px) { .dh-brand { font-size: 19px; } }
 .dh-sub { font-weight: 700; color: var(--muted); }
 .dh-coins { margin-left: auto; display: flex; align-items: baseline; gap: 5px; background: #fff;
   border: 2px solid var(--line); border-radius: 12px; padding: 6px 12px; }

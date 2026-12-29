@@ -18,12 +18,14 @@
   line-height: 1.6;
   max-width: 980px;
   margin: 0 auto;
-  padding: 64px 20px 90px;
+  padding: 40px 20px 90px;
   box-sizing: border-box;
 }
 .seo-shell * { box-sizing: border-box; }
 
 .ss-hero { text-align: center; }
+/* 2026-12-29 批 1：首页静态字标条（.logo 样式与 home-redesign.css 的 .home-v2 .logo 同源） */
+.ss-head { display: flex; justify-content: center; padding: 0 0 24px; }
 .ss-hero h1 {
   font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
   font-weight: 700;

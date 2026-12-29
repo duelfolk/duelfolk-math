@@ -15,7 +15,7 @@
   @font-face { font-family:'Sora'; font-weight:400 800; font-display:swap; src:url('/fonts/sora-latin.woff2') format('woff2'); }
   @font-face { font-family: 'Space Grotesk'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/space-grotesk-latin-400.woff2') format('woff2'); }
   @font-face { font-family: 'Space Grotesk'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/space-grotesk-latin-700.woff2') format('woff2'); }
-  :root { --ink:#1E1B39; --indigo:#4338CA; --amber:#F59E0B; --paper:#F4F5F9; --line:#E3E6F0; --muted:#5B6079; --err:#DC2626; }
+  :root { --site-mark:#EA580C; --text-strong:#15132E; --ink:#1E1B39; --indigo:#4338CA; --amber:#F59E0B; --paper:#F4F5F9; --line:#E3E6F0; --muted:#5B6079; --err:#DC2626; }
   * { box-sizing:border-box; margin:0; padding:0; }
   body {
     font-family: 'Sora', 'Space Grotesk', system-ui, -apple-system, sans-serif;
@@ -27,8 +27,8 @@
     width:min(420px, 94vw); background:#fff; border:1px solid var(--line); border-radius:18px;
     padding: 28px 24px; box-shadow: 0 10px 40px rgba(30,27,57,.08); text-align:center;
   }
-  .brand { font-size:1.35rem; font-weight:800; margin-bottom:4px; }
-  .brand b { color:var(--indigo); } .brand i { font-style:normal; color:var(--amber); }
+  .brand { display:inline-flex; align-items:center; gap:8px; font-family:'Space Grotesk','Sora',system-ui,sans-serif; font-weight:700; font-size:20px; line-height:1; letter-spacing:-.02em; color:var(--text-strong); margin-bottom:4px; }
+  .brand .mk { width:20px; height:20px; flex:none; display:block; }
   .sub { color:var(--muted); font-size:.85rem; margin-bottom:22px; }
   #codeInput {
     width:100%; text-align:center; font-family: ui-monospace, Consolas, monospace;
@@ -48,7 +48,7 @@
   .foot { margin-top:18px; font-size:.78rem; color:#9AA0B5; }
   .foot a { color:var(--indigo); font-weight:700; text-decoration:none; }
   /* 暗色（html[data-theme="dark"] 由早脚本 + /shared/theme-static.js 切换） */
-  html[data-theme="dark"]{ --ink:#E8EAF4; --muted:#9AA0BC; --paper:#12131F; --line:#2D2E48; --indigo:#A5B4FC; }
+  html[data-theme="dark"]{ --text-strong:#E8EAF4; --ink:#E8EAF4; --muted:#9AA0BC; --paper:#12131F; --line:#2D2E48; --indigo:#A5B4FC; }
   html[data-theme="dark"] .card{background:#1A1B2E;box-shadow:0 10px 40px rgba(0,0,0,.45)}
   html[data-theme="dark"] #codeInput{background:#0E0F1E;border-color:#2D2E48;color:var(--ink)}
   html[data-theme="dark"] #codeInput:focus{border-color:#818CF8}
@@ -70,7 +70,7 @@
 </head>
 <body>
   <div class="card">
-    <div class="brand"><b>Numeri</b><i>Duel</i></div>
+    <div class="brand"><svg class="mk" viewBox="0 0 64 64" width="20" height="20" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="var(--site-mark,#EA580C)"/><path d="M14 14 H48 L14 48 Z" fill="#fff"/><path d="M50 16 V50 H16 Z" fill="#fff" opacity=".55"/></svg>NumeriDuel</div>
     <div class="sub">Enter the room code from your teacher or friend</div>
     <input id="codeInput" inputmode="latin" autocomplete="off" autocapitalize="characters"
            maxlength="6" placeholder="ABCDEF" aria-label="Room code" />

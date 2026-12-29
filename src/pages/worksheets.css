@@ -23,9 +23,10 @@ body.ws {
   padding: 10px 18px; background: #fff; border-bottom: 1px solid var(--line);
   box-shadow: 0 2px 12px rgba(30,27,57,.06);
 }
-.ws-brand { font-weight: 800; font-size: 1.05rem; white-space: nowrap; }
-.ws-brand b { color: var(--indigo); } .ws-brand i { font-style: normal; color: var(--amber); }
-.ws-brand span { margin-left: 8px; font-weight: 600; color: #5B6079; font-size: .85rem; }
+.ws-brand { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display, 'Space Grotesk', system-ui, sans-serif); font-weight: 700; font-size: 20px; line-height: 1; letter-spacing: -.02em; color: var(--text-strong, #15132E); white-space: nowrap; }
+.ws-brand .mk { width: 20px; height: 20px; flex: none; display: block; }
+.ws-brand span { margin-left: 0; font-weight: 600; color: #5B6079; font-size: .85rem; letter-spacing: 0; }
+@media (max-width: 640px) { .ws-brand { font-size: 19px; } }
 .ws-games { display: flex; gap: 6px; flex-wrap: wrap; }
 .ws-tab {
   border: 1.5px solid var(--line); background: #fff; color: var(--ink);

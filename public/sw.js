@@ -8,9 +8,9 @@
    4. 其余同源静态（/shared/、图标等）：stale-while-revalidate
    换版本：V 常量升级即弃旧缓存。
    ═══════════════════════════════════════════════════════════════ */
-const V = 'mdsw-v3';
+const V = 'mdsw-v4';
 const ASSET_RE = /^\/(assets|fonts)\//;
-const ICON_RE = /^\/(icon\.svg|favicon\.ico|apple-touch-icon\.png|og-image\.svg|manifest\.webmanifest)$/;
+const ICON_RE = /^\/(icon\.svg|favicon\.ico|favicon-16\.png|favicon-32\.png|apple-touch-icon\.png|icon-192\.png|icon-512\.png|icon-maskable-512\.png|og-image\.svg|manifest\.webmanifest)$/;
 
 self.addEventListener('install', () => { self.skipWaiting(); });
 

@@ -26,10 +26,12 @@ body.dhub {
 }
 /* 🔴 触摸目标 ≥44px（生产 CDP 实测 22px 高）；inline-flex 撑开，字号视觉不变。 */
 .dh-brand {
-  font-family: var(--disp); font-weight: 800; font-size: 17px; color: var(--ink);
-  text-decoration: none; display: inline-flex; align-items: center; min-height: 44px;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+  font-family: var(--font-display, 'Space Grotesk', system-ui, sans-serif); font-weight: 700; font-size: 20px; line-height: 1; letter-spacing: -.02em;
+  color: var(--text-strong, #15132E); text-decoration: none; white-space: nowrap;
 }
-.dh-brand b { color: var(--indigo); } .dh-brand i { font-style: normal; color: var(--amber); }
+.dh-brand .mk { width: 20px; height: 20px; flex: none; display: block; }
+@media (max-width: 640px) { .dh-brand { font-size: 19px; } }
 .dh-sub { font-size: 12.5px; font-weight: 700; color: var(--mute); letter-spacing: .08em; text-transform: uppercase; }
 .dh-streak { margin-left: auto; display: flex; align-items: center; gap: 7px; background: var(--white);
   border: 1.5px solid var(--line); border-radius: 999px; padding: 6px 14px; }
@@ -218,8 +220,6 @@ body.dhub.daily-arena .dh-top {
   backdrop-filter: blur(10px);
 }
 body.dhub.daily-arena .dh-brand { color: #F4F6FF; }
-body.dhub.daily-arena .dh-brand b { color: #A5B4FC; }
-body.dhub.daily-arena .dh-brand i { color: #FBBF24; }
 body.dhub.daily-arena .dh-sub { color: #B8C2E6; }
 body.dhub.daily-arena .dh-streak {
   background-color: #1B2340;

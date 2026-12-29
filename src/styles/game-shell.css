@@ -1,3 +1,6 @@
+/* ND 站色（2026-12-29 批 1）：字标符号底版 var(--site-mark) 的站点唯一来源；不进 fe-shared tokens */
+:root { --site-mark: #EA580C; }
+
 /* ============================================================
  * NumeriDuel · 游戏页 papergames shell（2026-09-23 晚）
  * ------------------------------------------------------------
@@ -66,12 +69,17 @@ body.has-papergames-shell #navDrawer { display: none; }
   transition: width .22s ease, transform .22s ease;
 }
 .pg-sidebar .sb-top { display: flex; align-items: center; gap: 10px; padding: 2px 6px 14px; }
-.pg-sidebar .logo {
-  font-family: var(--font-display, system-ui, sans-serif); font-weight: 800;
-  font-size: 1.3rem; line-height: 1; white-space: nowrap; color: var(--pg-ink);
-  text-decoration: none;
+/* 2026-12-29 批 1 字标：游戏页两套壳（侧栏 .pg-sidebar / 移动顶栏 .pg-topbar）共用 —— 20×20 站色符号
+   + gap 8 + Space Grotesk 700 20px 单色词标；取消 .logo b 双色。先认 --text-strong（arena skin-paper 纸感 / 暗色覆写），
+   再回退 #15132E。≤640 顶栏词标 19px。 */
+.pg-sidebar .logo,
+.pg-topbar .logo {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 8px; margin-left: -8px;
+  font-family: var(--font-display, system-ui, sans-serif); font-weight: 700; font-size: 20px; line-height: 1; letter-spacing: -.02em;
+  white-space: nowrap; color: var(--text-strong, #15132E); text-decoration: none;
 }
-.pg-sidebar .logo b { color: var(--pg-indigo); font-weight: 800; }
+.pg-sidebar .logo .mk,
+.pg-topbar .logo .mk { width: 20px; height: 20px; flex: none; display: block; }
 .pg-sidebar .sb-collapse {
   margin-left: auto; flex: none; width: 26px; height: 26px; border-radius: 8px;
   border: 1px solid var(--pg-line); background: #fff; color: var(--pg-mute);
@@ -145,8 +153,7 @@ body.has-papergames-shell.rail .pg-main { margin-left: var(--pg-sb-rail); }
   border-radius: 10px; display: grid; place-items: center; cursor: pointer;
 }
 .pg-topbar .burger svg { width: 18px; height: 18px; stroke: var(--pg-ink); stroke-width: 2; stroke-linecap: round; }
-.pg-topbar .logo { font-family: var(--font-display, system-ui, sans-serif); font-weight: 800; font-size: 1.15rem; line-height: 1; color: var(--pg-ink); text-decoration: none; }
-.pg-topbar .logo b { color: var(--pg-indigo); }
+@media (max-width: 640px) { .pg-topbar .logo { font-size: 19px; } }
 .pg-topbar .btn-play-top {
   margin-left: auto; background: var(--pg-indigo); color: #fff; border: 0;
   border-radius: 11px; font-weight: 700; font-size: .88rem;
@@ -566,6 +573,7 @@ html[data-theme="dark"] body.has-papergames-shell {
   --pg-paper-grid: rgba(165, 180, 252, .055);
   --pg-paper-grid-2: rgba(165, 180, 252, .08);
   --pg-ink: #E8EAF4;
+  --text-strong: #E8EAF4;
   --pg-mute: #9AA0BC;
   --pg-mute-2: #6E7490;
   --pg-line: #2D2E48;

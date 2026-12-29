@@ -16,6 +16,8 @@
   <!-- PWA + favicons -->
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <!-- Open Graph / Twitter -->
@@ -108,6 +110,8 @@
   <!-- 渲染挂载点（由 src/main.ts 注入结构；其内静态骨架为无 JS / 首屏 / 爬虫可见，挂载后会被整段替换） -->
   <div id="home-v2">
     <div class="seo-shell">
+      <!-- 2026-12-29 批 1：静态语义化字标（无 JS / 首屏可见；JS 挂载后 #home-v2 整段替换为同源 .logo 字标） -->
+      <header class="ss-head"><a class="logo" href="/"><svg class="mk" viewBox="0 0 64 64" width="20" height="20" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="var(--site-mark,#EA580C)"/><path d="M14 14 H48 L14 48 Z" fill="#fff"/><path d="M50 16 V50 H16 Z" fill="#fff" opacity=".55"/></svg><span>NumeriDuel</span></a></header>
       <header class="ss-hero">
         <h1>NumeriDuel — <em>5 free math games</em> you can play in your browser</h1>
         <p class="ss-sub">Sudoku, 24-point mental math, and equation pyramids. Every day the whole world gets the same puzzle. No login, no ads, free forever.</p>
