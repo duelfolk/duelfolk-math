@@ -342,7 +342,12 @@
       "hc_和15数学连线棋在线对战_81806": "マス 15 - オンライン",
       "hc_和15数学连线棋33棋盘轮流填_83420": "マス 15：3×3 ボードに交互に数字を書き込み、先に行・列・対角線の合計を 15 にした方の勝ちです。伝統的な三目並べと算数を組み合わせた、独特のブレインバトル。リアルタイム対戦と AI 対戦に対応。",
       "hc_排行榜BoardDuel棋盘对决棋_74169": "ランキング - ボードデュエル - ボードゲーム対戦サイト。"
-    }
+    },
+    "meta_page_title_24": "24 · カードテーブル | NumeriDuel",
+    "meta_page_title_ep": "方程式ピラミッド | NumeriDuel",
+    "meta_page_title_s9": "数独 9×9 | NumeriDuel",
+    "meta_page_title_s4": "数独 4×4 — 入門 | NumeriDuel",
+    "meta_page_title_s6": "数独 6×6 | NumeriDuel"
   },
   "math_home": {
     "sb_collapse": "サイドバーを折りたたむ",
@@ -567,7 +572,8 @@
     "mp_me_mode_competition": "コンペ",
     "mp_daily_col_best_game": "ベスト戦績",
     "mp_daily_col_elo": "Elo",
-    "mp_daily_elo_empty": "まだレーティング対戦がありません — コンペ戦をクリアして>"
+    "mp_daily_elo_empty": "まだレーティング対戦がありません — コンペ戦をクリアして>",
+    "ws_mobile_print_hint": "モバイルではシステム印刷を開きました。印刷ダイアログから PDF 保存できます"
   },
   "ml": {
     "tier_bronze": "ブロンズ",

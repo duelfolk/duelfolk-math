@@ -26,6 +26,7 @@ import {
   dailyPuzzle,
   findConflicts,
   generatePuzzle,
+  generatePuzzleIdle,
   boxOf,
   rowOf,
   shanghaiDateKey,
@@ -44,7 +45,7 @@ import { createSudokuAutoAction, createSudokuHintAction, bindSudokuToolButtons, 
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T | null;
 
-import { i18nT, escHtml, onI18nChange } from '../_shared/i18n-t';
+import { i18nT, i18nSafe, escHtml, onI18nChange } from '../_shared/i18n-t';
 import { syncSudokuToolLabels } from '../_shared/sudoku-readability';
 initI18n();
 mountHeader(($('header') as HTMLElement | null) ?? document.createElement('div'), {
@@ -64,7 +65,7 @@ const TIMED_LIMIT = 45;
 const MAX_MISTAKES = 3; // 累计 3 次错误即负
 
 // 🔴 难度名走字典：原来硬编码英文，切 de/es/fr 时最佳成绩面板与每日横幅会漏英文
-const diffLabel = (d: Difficulty): string => i18nT(`difficulty.${d}`);
+const diffLabel = (d: Difficulty): string => i18nSafe(`difficulty.${d}`);
 
 /* ─── 状态 ─── */
 const st = {
@@ -195,36 +196,51 @@ function renderModeBanner(): void {
   };
   if (m === 'daily') {
     wrap(
-      `<div class="b-title">🌐 ${escHtml(i18nT('ml.mt_sd_daily'))} #${escHtml(shanghaiDateKey())}</div>`
-      + `<div class="b-sub">${escHtml(i18nT('mg.sd_banner_daily_world'))}</div>`,
+      `<div class="b-title">🌐 ${escHtml(i18nSafe('ml.mt_sd_daily'))} #${escHtml(shanghaiDateKey())}</div>`
+      + `<div class="b-sub">${escHtml(i18nSafe('mg.sd_banner_daily_world'))}</div>`,
     );
     return;
   }
   if (m === 'timed') {
     wrap(
-      `<div class="b-title">${escHtml(i18nT('mg.sd_banner_timed', { limit: TIMED_LIMIT }))}</div>`
-      + `<div class="b-sub">${escHtml(i18nT('mg.pyr_lbl_solved'))} <b id="tmSolved">${st.timedSolved}</b> · `
-      + `${escHtml(i18nT('mg.pyr_lbl_streak'))} <b id="tmStreak">${st.timedStreak}</b> · `
-      + `${escHtml(i18nT('mg.sd_mistakes_end', { max: MAX_MISTAKES }))}</div>`,
+      `<div class="b-title">${escHtml(i18nSafe('mg.sd_banner_timed', { limit: TIMED_LIMIT }))}</div>`
+      + `<div class="b-sub">${escHtml(i18nSafe('mg.pyr_lbl_solved'))} <b id="tmSolved">${st.timedSolved}</b> · `
+      + `${escHtml(i18nSafe('mg.pyr_lbl_streak'))} <b id="tmStreak">${st.timedStreak}</b> · `
+      + `${escHtml(i18nSafe('mg.sd_mistakes_end', { max: MAX_MISTAKES }))}</div>`,
       'banner daily timed',
     );
     return;
   }
   wrap(
-    `<div class="b-title">${escHtml(i18nT('mg.sd_banner_solo_diff', { diff: diffLabel(st.diff) }))}</div>`
-    + `<div class="b-sub">${escHtml(i18nT('mg.sd_banner_solo_sub'))}</div>`,
+    `<div class="b-title">${escHtml(i18nSafe('mg.sd_banner_solo_diff', { diff: diffLabel(st.diff) }))}</div>`
+    + `<div class="b-sub">${escHtml(i18nSafe('mg.sd_banner_solo_sub'))}</div>`,
   );
 }
 
 function startRound(): void {
   timer.stop();
   st.undoStack.length = 0;
-  if (st.mode === 'timed') timer.startTimedWindow();
   if (st.mode === 'daily') {
+    // 每日盘确定性种子、全球同题，同步生成不耗时，保持原路径
     st.puzzle = dailyPuzzle(shanghaiDateKey());
-  } else {
-    st.puzzle = newRoundPuzzle();
+    beginAfterPuzzle();
+    return;
   }
+  // T-002：solo / timed 走分片生成（requestIdleCallback ≤8ms 切片），
+  // 消除 hard 档「点 New Grid 同步冻结主线程 ~120ms」的长任务。
+  // timed 的计时窗口改为「盘就绪后」再开，不把生成耗时算进玩家计时。
+  if (generating) return; // 分片生成期间防抖，避免连点叠生成
+  generating = true;
+  roundNonce = (roundNonce + 1) | 0;
+  void generatePuzzleIdle(st.diff, mulberry32((Date.now() ^ (roundNonce * 0x9e3779b9)) >>> 0)).then((pz) => {
+    generating = false;
+    st.puzzle = pz;
+    if (st.mode === 'timed') timer.startTimedWindow();
+    beginAfterPuzzle();
+  });
+}
+
+function beginAfterPuzzle(): void {
   renderModeBanner();
   resetBoard();
   renderBoard();
@@ -242,6 +258,7 @@ onI18nChange(() => {
 syncSudokuToolLabels();
 
 let roundNonce = 0;
+let generating = false; // T-002 分片生成中守卫
 function newRoundPuzzle(): Puzzle {
   roundNonce = (roundNonce + 1) | 0;
   return generatePuzzle(st.diff, mulberry32((Date.now() ^ (roundNonce * 0x9e3779b9)) >>> 0));
@@ -356,6 +373,7 @@ function renderBoard(): void {
     }
     el.innerHTML = html;
     el.dataset.built = '1';
+    el.setAttribute('role', 'grid');
     el.addEventListener('click', (e) => {
       const t = (e.target as HTMLElement).closest<HTMLElement>('[data-i]');
       if (t) selectCell(Number(t.dataset.i));
@@ -380,6 +398,8 @@ function renderBoard(): void {
     const aria = st.grid[i] ? `R${rowOf(i) + 1}C${colOf(i) + 1}=${st.grid[i]}` : `R${rowOf(i) + 1}C${colOf(i) + 1}`;
     if (c.getAttribute('aria-label') !== aria) c.setAttribute('aria-label', aria);
     if (c.tabIndex !== (i === st.sel ? 0 : -1)) c.tabIndex = i === st.sel ? 0 : -1;
+    const sel = String(i === st.sel);
+    if (c.getAttribute('aria-selected') !== sel) c.setAttribute('aria-selected', sel);
   });
   updateSideStats();
 }
@@ -411,6 +431,16 @@ function selectCell(i: number): void {
   if (!st.running) return;
   st.sel = i; // given 也允许选中做 peer/same 高亮
   renderBoard();
+  focusCell(i);
+}
+
+/* ═══ T-004 键盘可达性（roving tabindex 闭环）═══
+   方向键格间导航 / 数字键填数由 bindSudokuKeyboard（window 级）提供，
+   选中格移动后把 DOM 焦点落到选中格，键盘/读屏用户全程可操作。 */
+function focusCell(i: number): void {
+  if (i < 0) return;
+  const c = $('s9board')!.querySelector<HTMLElement>(`.c9cell[data-i="${i}"]`);
+  if (c) c.focus();
 }
 
 /* ═══ 填数 / 笔记 ═══ */
@@ -617,7 +647,7 @@ bindSudokuKeyboard({
   size: 9,
   getView: () => st.view,
   getSel: () => st.sel,
-  setSel: (i) => { st.sel = i; },
+  setSel: (i) => { st.sel = i; focusCell(i); },
   rowOf,
   colOf,
   onPlace: place,

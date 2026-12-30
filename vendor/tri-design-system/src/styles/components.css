@@ -165,6 +165,14 @@ html[data-theme="dark"] .btn-ghost:hover { background: rgba(129, 140, 248, .22);
 .modal h2 { font-family: var(--font-display); font-size: 1.4rem; }
 @keyframes ds-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ds-modal-in { from { opacity: 0; transform: translateY(16px) scale(0.97); } to { opacity: 1; transform: none; } }
+/* T-019：减少动态效果下弹窗/淡入「停用」而非仅降速——
+   全局守卫（tokens.css）只把 duration 压到 0.01ms，animationName 仍为
+   ds-modal-in/ds-fade，眩晕敏感用户仍感知 transform 跳变。此处直接 animation:none，
+   使弹窗瞬时出现；正常模式（非 reduce）动画不受影响。 */
+@media (prefers-reduced-motion: reduce) {
+  .overlay { animation: none; }
+  .modal { animation: none; }
+}
 
 /* ===================== 表单 ===================== */
 .field { margin-bottom: var(--s-4); }

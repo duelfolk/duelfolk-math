@@ -40,7 +40,7 @@ import { createSudokuAutoAction, createSudokuHintAction, bindSudokuToolButtons, 
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T | null;
 
-import { i18nT, escHtml, onI18nChange } from '../_shared/i18n-t';
+import { i18nT, i18nSafe, escHtml, onI18nChange } from '../_shared/i18n-t';
 import { syncSudokuToolLabels } from '../_shared/sudoku-readability';
 initI18n();
 mountHeader(($('header') as HTMLElement | null) ?? document.createElement('div'), {
@@ -176,17 +176,17 @@ function enterMode(m: Mode): void {
 function renderModeBanner(): void {
   const inner = (() => {
     if (st.mode === 'timed') {
-      return `<div class="b-title">${escHtml(i18nT('mg.sd_banner_timed', { limit: TIMED_LIMIT }))}</div>`
-        + `<div class="b-sub">${escHtml(i18nT('mg.pyr_lbl_solved'))} <b id="tmSolved">${st.timedSolved}</b> · `
-        + `${escHtml(i18nT('mg.pyr_lbl_streak'))} <b id="tmStreak">${st.timedStreak}</b> · `
-        + `${escHtml(i18nT('mg.sd_mistakes_end', { max: MAX_MISTAKES }))}</div>`;
+      return `<div class="b-title">${escHtml(i18nSafe('mg.sd_banner_timed', { limit: TIMED_LIMIT }))}</div>`
+        + `<div class="b-sub">${escHtml(i18nSafe('mg.pyr_lbl_solved'))} <b id="tmSolved">${st.timedSolved}</b> · `
+        + `${escHtml(i18nSafe('mg.pyr_lbl_streak'))} <b id="tmStreak">${st.timedStreak}</b> · `
+        + `${escHtml(i18nSafe('mg.sd_mistakes_end', { max: MAX_MISTAKES }))}</div>`;
     }
     if (st.mode === 'daily') {
-      return `<div class="b-title">📅 ${escHtml(i18nT('ml.mt_s4_daily'))} · ${escHtml(shanghaiDateKey())}</div>`
-        + `<div class="b-sub">${escHtml(i18nT('mg.sd_banner_daily_sub'))}</div>`;
+      return `<div class="b-title">📅 ${escHtml(i18nSafe('ml.mt_s4_daily'))} · ${escHtml(shanghaiDateKey())}</div>`
+        + `<div class="b-sub">${escHtml(i18nSafe('mg.sd_banner_daily_sub'))}</div>`;
     }
-    return `<div class="b-title">${escHtml(i18nT('mg.sd_banner_solo'))}</div>`
-      + `<div class="b-sub">${escHtml(i18nT('mg.sd_banner_solo_sub'))}</div>`;
+    return `<div class="b-title">${escHtml(i18nSafe('mg.sd_banner_solo'))}</div>`
+      + `<div class="b-sub">${escHtml(i18nSafe('mg.sd_banner_solo_sub'))}</div>`;
   })();
   banner(`<div class="banner${st.mode === 'timed' ? ' daily timed' : ''}"><div class="daily-top"><div class="daily-meta">${inner}</div></div></div>`);
 }
@@ -278,6 +278,7 @@ function renderBoard(): void {
     }
     el.innerHTML = html;
     el.dataset.built = '1';
+    el.setAttribute('role', 'grid');
     el.addEventListener('click', (e) => {
       const t = (e.target as HTMLElement).closest<HTMLElement>('[data-i]');
       if (t) selectCell(Number(t.dataset.i));
@@ -302,6 +303,8 @@ function renderBoard(): void {
     const aria = st.grid[i] ? `R${rowOf(i) + 1}C${colOf(i) + 1}=${st.grid[i]}` : `R${rowOf(i) + 1}C${colOf(i) + 1}`;
     if (c.getAttribute('aria-label') !== aria) c.setAttribute('aria-label', aria);
     if (c.tabIndex !== (i === st.sel ? 0 : -1)) c.tabIndex = i === st.sel ? 0 : -1;
+    const sel = String(i === st.sel);
+    if (c.getAttribute('aria-selected') !== sel) c.setAttribute('aria-selected', sel);
   });
   updateSideStats();
 }
@@ -382,6 +385,18 @@ function selectCell(i: number): void {
   if (!st.running) return;
   st.sel = i; // given 也允许选中做 peer/same 高亮
   renderBoard();
+  focusCell(i);
+}
+
+/* ═══ T-004 键盘可达性（roving tabindex 闭环）═══
+   方向键格间导航 / 数字键填数由 bindSudokuKeyboard（window 级）提供，
+   renderBoard 已把「选中格 tabindex=0 / 其余=-1」同步好。此前缺口是
+   选中格移动后 DOM 焦点没跟随（键盘/读屏用户跟不上），且缺 aria-selected。
+   补 focusCell：点击或方向键 setSel 后把焦点落到选中格，全程键盘可操作。 */
+function focusCell(i: number): void {
+  if (i < 0) return;
+  const c = $('s4board')!.querySelector<HTMLElement>(`.c4cell[data-i="${i}"]`);
+  if (c) c.focus();
 }
 
 /* ═══ 填数 / 笔记 ═══ */
@@ -562,7 +577,7 @@ bindSudokuKeyboard({
   size: 4,
   getView: () => st.view,
   getSel: () => st.sel,
-  setSel: (i) => { st.sel = i; },
+  setSel: (i) => { st.sel = i; focusCell(i); },
   rowOf,
   colOf,
   onPlace: place,

@@ -49,6 +49,26 @@ export function i18nT(key: string, vars?: I18nVars): string {
 export const t = i18nT;
 
 /**
+ * 首帧安全取值（T-001 审计修复）：消除「进入对局/竞技场首帧闪现原始 i18n 键名」。
+ * ----------------------------------------------------------------
+ * 背景：i18n.js 的字典是 async fetch 进来的，而各游戏入口（type=module，
+ *   defer）往往先于字典就绪跑完 init()，此时 i18nT() 会回退返回原始键名
+ *   （如 mg.g24_formula_ph），写进 innerHTML/textContent 后首帧就闪现键名。
+ *   既有 onI18nChange(alsoReady=true) 会在字典 ready 后重渲一次回填，所以
+ *   残留是瞬态（实测 <7s），但首帧闪键名本身是体验缺陷。
+ *
+ * 用法：把「首帧就要 i18nT() 拼 innerHTML/textContent 的写点」改用本函数。
+ *   - 字典已就绪：等价于 i18nT(key, vars)（真实译文）；
+ *   - 字典未就绪：返回占位符 placeholder（默认 '…'，绝不会是原始键名），
+ *     由同区域已挂的 onI18nChange/onI18nReady 在字典 ready 后自动回填。
+ * 占位符应选对当前语言中性、且不会被误认成「某条文案」的字符。
+ */
+export function i18nSafe(key: string, vars?: I18nVars, placeholder: string = '…'): string {
+  if (i18nDictReady()) return i18nT(key, vars);
+  return placeholder;
+}
+
+/**
  * 取当前语言代码（'en' / 'zh' / 'ja' / 'es' / 'fr' / 'de'）。
  * 字典还没就绪时回落到 <html lang>，再兜底 'en'。
  *

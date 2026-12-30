@@ -216,6 +216,66 @@ export function generatePuzzle(diff: Difficulty, rng: () => number): Puzzle {
   return { solution, puzzle, holes, diff };
 }
 
+/**
+ * T-002 分片版出题（async）：把 generatePuzzle 的挖洞循环拆成多个
+ * requestIdleCallback 时间片（每片 ≤8ms），消除 hard 档「点 New Grid 同步
+ * 生成 ~120ms 冻结主线程」的长任务（2026-10 只把 budget 降了、未分片）。
+ *
+ * - 复用 generateSolved（变换法瞬时）+ 与 generatePuzzle 完全一致的挖洞/唯一性判定
+ *   （countSolutions===1 才保留挖洞），结果与同步版等价、可解性不受影响。
+ * - 纯新增函数，不动 generatePuzzle（其他调用方 / 4x4 / 6x6 不耗时，仍走同步版）。
+ * - 无 requestIdleCallback 的旧 WebView 自动退化为同步立即完成，行为等同原实现。
+ * @returns Promise<Puzzle>，resolve 的 puzzle/solution/holes 已挖洞完成。
+ */
+export function generatePuzzleIdle(diff: Difficulty, rng: () => number): Promise<Puzzle> {
+  const solution = generateSolved(rng);
+  const puzzle = solution.slice();
+  const target = HOLES_BY_DIFF[diff];
+  const holes: number[] = [];
+  let budget = 1000;
+  const order = shuffle([...Array(81).keys()], rng);
+  let idx = 0;
+  const now = (): number => (typeof performance !== 'undefined' ? performance.now() : 0);
+
+  /** 单时间片内尽量挖，受 8ms 截止约束；返回「已挖完 / 达标 / 预算尽」。 */
+  const advance = (): boolean => {
+    const deadline = now() + 8;
+    while (idx < order.length && budget > 0) {
+      if (holes.length >= target) return true;
+      if (now() >= deadline) break;
+      const i = order[idx++];
+      if (puzzle[i]) {
+        const keep = puzzle[i];
+        puzzle[i] = 0;
+        budget--;
+        if (countSolutions(puzzle.slice(), 2) === 1) holes.push(i);
+        else puzzle[i] = keep;
+      }
+    }
+    return idx >= order.length || holes.length >= target || budget <= 0;
+  };
+
+  const finish = (): Puzzle => ({ solution, puzzle, holes, diff });
+
+  if (typeof requestIdleCallback !== 'function') {
+    advance();
+    return Promise.resolve(finish());
+  }
+  return new Promise((resolve) => {
+    let settled = false;
+    const step = (): void => {
+      if (settled) return;
+      if (advance()) {
+        settled = true;
+        resolve(finish());
+        return;
+      }
+      requestIdleCallback(step, { timeout: 80 });
+    };
+    step();
+  });
+}
+
 /** 每日题（确定性种子，全球同题） */
 export function dailyPuzzle(dateKey: string): Puzzle {
   return generatePuzzle('standard', mulberry32(hashString('s9-' + dateKey)));

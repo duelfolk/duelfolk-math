@@ -342,7 +342,12 @@
       "hc_和15数学连线棋在线对战_81806": "和=15 数学连线棋 - 在线对战",
       "hc_和15数学连线棋33棋盘轮流填_83420": "和=15 数学连线棋：3×3 棋盘轮流填数，先让一行、一列或对角线数字之和等于 15 者胜。将传统井字棋与数学运算结合，独特的脑力对战体验。支持实时对战和人机 AI。",
       "hc_排行榜BoardDuel棋盘对决棋_74169": "排行榜 - Board Duel 棋盘对决棋类对战小游戏站。"
-    }
+    },
+    "meta_page_title_24": "24 点 · 卡桌对决 | NumeriDuel",
+    "meta_page_title_ep": "等式金字塔 · 击中目标 | NumeriDuel",
+    "meta_page_title_s9": "数独 9×9 — 最快填完 | NumeriDuel",
+    "meta_page_title_s4": "数独 4×4 — 入门首选 | NumeriDuel",
+    "meta_page_title_s6": "数独 6×6 — 最快填完 | NumeriDuel"
   },
   "math_home": {
     "sb_collapse": "收起侧栏",
@@ -567,7 +572,8 @@
     "mp_me_mode_competition": "竞赛",
     "mp_daily_col_best_game": "最佳战绩",
     "mp_daily_col_elo": "Elo",
-    "mp_daily_elo_empty": "还没有排位对战 —— 打完一轮竞赛即可上榜。"
+    "mp_daily_elo_empty": "还没有排位对战 —— 打完一轮竞赛即可上榜。",
+    "ws_mobile_print_hint": "移动端已调起系统打印，可保存为 PDF"
   },
   "ml": {
     "tier_bronze": "青铜",

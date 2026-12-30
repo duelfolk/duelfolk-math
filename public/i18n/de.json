@@ -297,7 +297,12 @@
       "hc_和15数学连线棋在线对战_81806": "Mathe 15 - Online",
       "hc_和15数学连线棋33棋盘轮流填_83420": "Mathe 15: Fülle abwechselnd Zahlen auf einem 3×3-Brett ein; wer zuerst eine Zeile, Spalte oder Diagonale auf die Summe 15 bringt, gewinnt. Ein einzigartiger Gehirn-Kampf, der klassisches Tic-Tac-Toe mit Arithmetik verbindet. Echtzeit-Kampf und Spiel gegen die KI.",
       "hc_排行榜BoardDuel棋盘对决棋_74169": "Rangliste - Brettspiel-Duell - Seite für Brettspiel-Duelle."
-    }
+    },
+    "meta_page_title_24": "24 · Kartentisch | NumeriDuel",
+    "meta_page_title_ep": "Gleichungs-Pyramide | NumeriDuel",
+    "meta_page_title_s9": "Sudoku 9×9 | NumeriDuel",
+    "meta_page_title_s4": "Sudoku 4×4 — Für Einsteiger | NumeriDuel",
+    "meta_page_title_s6": "Sudoku 6×6 | NumeriDuel"
   },
   "math_home": {
     "sb_collapse": "Seitenleiste einklappen",
@@ -522,7 +527,8 @@
     "mp_me_mode_competition": "Turnier",
     "mp_daily_col_best_game": "Bestes Spiel",
     "mp_daily_col_elo": "Elo",
-    "mp_daily_elo_empty": "Noch keine gewerteten Duelle — spiele eine Turnierrunde, um in die Rangliste zu kommen."
+    "mp_daily_elo_empty": "Noch keine gewerteten Duelle — spiele eine Turnierrunde, um in die Rangliste zu kommen.",
+    "ws_mobile_print_hint": "Systemdruck auf dem Mobilgerät geöffnet – PDF über den Dialog speichern"
   },
   "ml": {
     "tier_bronze": "Bronze",

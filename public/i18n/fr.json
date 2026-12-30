@@ -342,7 +342,12 @@
       "hc_和15数学连线棋在线对战_81806": "Maths 15 - En Ligne",
       "hc_和15数学连线棋33棋盘轮流填_83420": "Maths 15 : remplissez des nombres à tour de rôle sur un plateau 3×3 ; le premier à faire totaliser 15 à une ligne, une colonne ou une diagonale gagne. Une bataille de cerveau unique combinant le morpion classique et l'arithmétique. Bataille en temps réel et jeu contre l'IA.",
       "hc_排行榜BoardDuel棋盘对决棋_74169": "Classement - Duel de Plateau - site de batailles de jeux de plateau."
-    }
+    },
+    "meta_page_title_24": "24 · Table de Cartes | NumeriDuel",
+    "meta_page_title_ep": "Pyramide d'Équations | NumeriDuel",
+    "meta_page_title_s9": "Sudoku 9×9 | NumeriDuel",
+    "meta_page_title_s4": "Sudoku 4×4 — Pour débuter | NumeriDuel",
+    "meta_page_title_s6": "Sudoku 6×6 | NumeriDuel"
   },
   "math_home": {
     "sb_collapse": "Réduire la barre latérale",
@@ -567,7 +572,8 @@
     "mp_me_mode_competition": "Compétition",
     "mp_daily_col_best_game": "Meilleure partie",
     "mp_daily_col_elo": "Elo",
-    "mp_daily_elo_empty": "Aucun duel classé pour l’instant — joue un tour de compétition pour y entrer."
+    "mp_daily_elo_empty": "Aucun duel classé pour l’instant — joue un tour de compétition pour y entrer.",
+    "ws_mobile_print_hint": "Impression système ouverte sur mobile — enregistrez en PDF via la boîte de dialogue"
   },
   "ml": {
     "tier_bronze": "Bronze",

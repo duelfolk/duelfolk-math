@@ -9,6 +9,7 @@
 import './worksheets.css';
 import { initTheme } from '../theme';
 import { i18nT, onI18nChange, i18nLocale } from '../games/_shared/i18n-t';
+import { toast } from '@tri-sites/design-system';
 import {
   mulberry32, N as N9,
   generatePuzzle as genS9,
@@ -328,6 +329,11 @@ byId('genBtn').addEventListener('click', renderSet);
 byId('printBtn').addEventListener('click', () => {
   if (!hasSet) renderSet();
   window.print();
+  // T-011：移动端没有打印机，打印动作只能「另存为 PDF」——给一句明确提示，避免用户白点
+  const isMobile = typeof matchMedia !== 'undefined'
+    ? matchMedia('(max-width: 640px)').matches || ('ontouchstart' in window)
+    : false;
+  if (isMobile) toast(i18nT('mp.ws_mobile_print_hint'));
 });
 ansChk.addEventListener('change', () => { if (hasSet) renderSet(); });
 diffSel.addEventListener('change', () => { if (hasSet) renderSet(); });

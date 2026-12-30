@@ -342,7 +342,12 @@
       "hc_和15数学连线棋在线对战_81806": "Mates 15 - Online",
       "hc_和15数学连线棋33棋盘轮流填_83420": "Mates 15: llena números por turnos en un tablero de 3×3; gana quien logre que una fila, columna o diagonal sume 15. Una batalla mental única que combina el tres en raya clásico con aritmética. Batalla en tiempo real y juego contra la IA.",
       "hc_排行榜BoardDuel棋盘对决棋_74169": "Clasificación - Duelo de Tablero - sitio de batallas de juegos de tablero."
-    }
+    },
+    "meta_page_title_24": "24 · Mesa de Cartas | NumeriDuel",
+    "meta_page_title_ep": "Pirámide de Ecuaciones | NumeriDuel",
+    "meta_page_title_s9": "Sudoku 9×9 — Completa la cuadrícula | NumeriDuel",
+    "meta_page_title_s4": "Sudoku 4×4 — Primer paso | NumeriDuel",
+    "meta_page_title_s6": "Sudoku 6×6 — Completa la cuadrícula | NumeriDuel"
   },
   "math_home": {
     "sb_collapse": "Contraer barra lateral",
@@ -567,7 +572,8 @@
     "mp_me_mode_competition": "Competición",
     "mp_daily_col_best_game": "Mejor partida",
     "mp_daily_col_elo": "Elo",
-    "mp_daily_elo_empty": "Aún no hay duelos con clasificación — juega una ronda de competición para entrar."
+    "mp_daily_elo_empty": "Aún no hay duelos con clasificación — juega una ronda de competición para entrar.",
+    "ws_mobile_print_hint": "Se abrió la impresión del sistema en el móvil. Guarda como PDF desde el diálogo"
   },
   "ml": {
     "tier_bronze": "Bronce",

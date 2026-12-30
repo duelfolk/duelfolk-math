@@ -342,7 +342,12 @@
       "hc_和15数学连线棋在线对战_81806": "Math 15 - Online",
       "hc_和15数学连线棋33棋盘轮流填_83420": "Math 15: take turns filling numbers on a 3×3 board; the first to make a row, column or diagonal sum to 15 wins. A unique brain-battle twist that combines classic tic-tac-toe with arithmetic. Real-time battle and AI play supported.",
       "hc_排行榜BoardDuel棋盘对决棋_74169": "Leaderboard - Board Duel - a board game battle site."
-    }
+    },
+    "meta_page_title_24": "24 · Card Table — Make 24 Multiplayer Race | NumeriDuel",
+    "meta_page_title_ep": "Equation Pyramid · Hit the Target | NumeriDuel",
+    "meta_page_title_s9": "Sudoku 9×9 — Fill the Grid First | NumeriDuel",
+    "meta_page_title_s4": "Sudoku 4×4 — First Grid for Little Solvers | NumeriDuel",
+    "meta_page_title_s6": "Sudoku 6×6 — Fill the Grid First | NumeriDuel"
   },
   "math_home": {
     "sb_collapse": "Collapse sidebar",
@@ -567,7 +572,8 @@
     "mp_me_mode_competition": "Competition",
     "mp_daily_col_best_game": "Best game",
     "mp_daily_col_elo": "Elo",
-    "mp_daily_elo_empty": "No rated duels yet — play a competition round to enter the ladder."
+    "mp_daily_elo_empty": "No rated duels yet — play a competition round to enter the ladder.",
+    "ws_mobile_print_hint": "System print opened on mobile — save as PDF via print dialog"
   },
   "ml": {
     "tier_bronze": "Bronze",

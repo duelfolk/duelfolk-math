@@ -5,7 +5,7 @@
  */
 
 import { toast } from '@tri-sites/design-system';
-import { i18nT } from '../_shared/i18n-t';
+import { i18nT, i18nSafe } from '../_shared/i18n-t';
 import { normalizeRoomCode, isValidRoomCode } from '../_shared/room-code';
 import { openShareOverlay, renderQR } from './share';
 import type { Competition, ChatMsg, RaceEntry } from './competition';
@@ -47,10 +47,10 @@ export function createCompetitionUi(comp: Competition, deps: CompetitionUiDeps) 
       if (st) {
         if (comp.active) {
           st.setAttribute('data-live', '1');
-          st.textContent = i18nT('mg.g24_room_live', { round: comp.round, total: comp.maxRounds });
+          st.textContent = i18nSafe('mg.g24_room_live', { round: comp.round, total: comp.maxRounds });
         } else {
           st.removeAttribute('data-live');
-          st.textContent = i18nT('mg.g24_room_idle');
+          st.textContent = i18nSafe('mg.g24_room_idle');
         }
       }
       return;

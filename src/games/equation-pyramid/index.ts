@@ -35,7 +35,7 @@ import { bindSoundButton, keepAudioAlive } from '../_shared/match-sound';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T | null;
 
-import { i18nT, escHtml, onI18nChange } from '../_shared/i18n-t';
+import { i18nT, i18nSafe, escHtml, onI18nChange } from '../_shared/i18n-t';
 initI18n();
 /* 🔴 修复 (2026-10-03 移动端 P0 兜底) 监听 i18n:ready 事件 —— enterMode() 在 dict 异步加载完成之前已跑过，
    resetBoard 里 i18nT('mg.pyr_pick_first') 拿到 fallback 原 key 直接写进 #result 文本，
@@ -45,7 +45,7 @@ function rerenderResult(): void {
   const result = $('result');
   if (!result || !st.board || !st.running) return;
   if (result.classList.contains('win') || result.classList.contains('lose')) return; // 结算文案不动
-  result.textContent = i18nT('mg.pyr_pick_first');
+  result.textContent = i18nSafe('mg.pyr_pick_first');
 }
 window.addEventListener('i18n:ready', rerenderResult);
 window.addEventListener('i18n:change', rerenderResult);
@@ -69,7 +69,7 @@ const HINT_BUDGET = 3;
    对战需求由 ?mode=battle 在线好友竞赛（mp-client）承接。 */
 
 const TIER_KEY: Record<Tier, string> = { warmup: 'ml.diff_warmup', standard: 'ml.diff_standard', tricky: 'ml.diff_tricky' };
-const tierLabel = (t: Tier): string => i18nT(TIER_KEY[t]);
+const tierLabel = (t: Tier): string => i18nSafe(TIER_KEY[t]);
 
 /* ═══ 状态 ═══ */
 const st = {
@@ -180,25 +180,25 @@ function renderModeBanner(): void {
   const m = st.mode;
   if (m === 'daily') {
     banner(
-      `<div class="ep-bn"><div class="ep-bt">${escHtml(i18nT('mg.pyr_daily_hunt', { date: shanghaiDateKey() }))}</div>`
-      + `<div class="ep-bs">${escHtml(i18nT('mg.pyr_daily_find_all', { target: b.target }))}</div></div>`,
+      `<div class="ep-bn"><div class="ep-bt">${escHtml(i18nSafe('mg.pyr_daily_hunt', { date: shanghaiDateKey() }))}</div>`
+      + `<div class="ep-bs">${escHtml(i18nSafe('mg.pyr_daily_find_all', { target: b.target }))}</div></div>`,
     );
     return;
   }
   if (m === 'timed') {
     banner(
-      `<div class="ep-bn"><div class="ep-bt">${escHtml(i18nT('mg.pyr_timed_banner', { limit: TIMED_LIMIT }))}</div>`
-      + `<div class="ep-bs">${escHtml(i18nT('mg.pyr_lbl_solved'))} <b id="tmSolved">${st.timedSolved}</b> · `
-      + `${escHtml(i18nT('mg.pyr_lbl_streak'))} <b id="tmStreak">${st.timedStreak}</b></div></div>`,
+      `<div class="ep-bn"><div class="ep-bt">${escHtml(i18nSafe('mg.pyr_timed_banner', { limit: TIMED_LIMIT }))}</div>`
+      + `<div class="ep-bs">${escHtml(i18nSafe('mg.pyr_lbl_solved'))} <b id="tmSolved">${st.timedSolved}</b> · `
+      + `${escHtml(i18nSafe('mg.pyr_lbl_streak'))} <b id="tmStreak">${st.timedStreak}</b></div></div>`,
     );
     return;
   }
   // solo：gatePending（等玩家点第一格才起表）时副标题是「点这里开始」
   const sub = st.gatePending
-    ? i18nT('mg.pyr_tap_to_start')
-    : i18nT('mg.pyr_tier_bank_all', { sets: b.solutions.length });
+    ? i18nSafe('mg.pyr_tap_to_start')
+    : i18nSafe('mg.pyr_tier_bank_all', { sets: b.solutions.length });
   banner(
-    `<div class="ep-bn"><div class="ep-bt">${escHtml(i18nT('mg.pyr_tier_target_sets', {
+    `<div class="ep-bn"><div class="ep-bt">${escHtml(i18nSafe('mg.pyr_tier_target_sets', {
       tier: tierLabel(st.tier),
       target: b.target,
       sets: b.solutions.length,
@@ -260,7 +260,7 @@ function resetBoard(): void {
   st.startTs = Date.now();
   st.running = true;
   st.timedLeft = TIMED_LIMIT;
-  $('result')!.textContent = i18nT('mg.pyr_pick_first');
+  $('result')!.textContent = i18nSafe('mg.pyr_pick_first');
   const ah = $('anchorHint');
   if (ah) ah.textContent = i18nT('ml.pyr_rules_2');
 }

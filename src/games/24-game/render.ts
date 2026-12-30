@@ -3,7 +3,7 @@
  * 只产出字符串 / 纯数据映射，不持有对局状态、不注册事件、不修改全局状态。
  */
 
-import { i18nT, escHtml } from '../_shared/i18n-t';
+import { i18nT, i18nSafe, escHtml } from '../_shared/i18n-t';
 import { safeEval } from './engine';
 import type { Competition, EloEntry, RaceEntry, ChatMsg } from './competition';
 import type { Difficulty } from './engine';
@@ -36,7 +36,7 @@ const DIFF_KEY: Record<string, string> = {
   medium: 'difficulty.medium',
   hard: 'difficulty.hard',
 };
-export const diffLabel = (d: Difficulty): string => i18nT(DIFF_KEY[d] || `difficulty.${d}`);
+export const diffLabel = (d: Difficulty): string => i18nSafe(DIFF_KEY[d] || `difficulty.${d}`);
 
 export function buildCardsHtml(o: {
   numbers: readonly number[];
@@ -63,7 +63,7 @@ export function buildCardsHtml(o: {
 }
 
 export function buildFormulaHtml(formula: string): string {
-  if (!formula) return `<span class="ph">${i18nT('mg.g24_formula_ph')}</span>`;
+  if (!formula) return `<span class="ph">${i18nSafe('mg.g24_formula_ph')}</span>`;
   return prettyFormula(formula)
     .split('')
     .map((c) => {
@@ -136,7 +136,7 @@ export function buildSideHtml(o: {
   }
   const myStats =
     `<div class="panel"><h3>${i18nT('mg.g24_my_stats')}</h3>` +
-    statRow(i18nT('mg.sg_st_solved'), o.scores.solved) +
+    statRow(i18nSafe('mg.sg_st_solved'), o.scores.solved) +
     statRow(i18nT('mg.sg_st_skipped'), o.scores.skipped) +
     statRow(i18nT('mg.sg_st_streak'), o.combo) +
     `<div class="hint-step" style="margin-top:10px"><b>·</b><span>${escHtml(i18nT('mg.g24_side_daily_same'))}</span></div></div>`;
@@ -166,7 +166,7 @@ export function buildSideHtml(o: {
       `<div class="hint-step"><b>2</b><span>${escHtml(i18nT('mg.g24_side_timed_2'))}</span></div>` +
       `<div class="hint-step"><b>3</b><span>${escHtml(i18nT('mg.g24_side_timed_3'))}</span></div></div>` +
       `<div class="panel"><h3>${i18nT('mg.g24_side_this_session')}</h3>` +
-      statRow(i18nT('mg.sg_st_solved'), o.timedSolved) +
+      statRow(i18nSafe('mg.sg_st_solved'), o.timedSolved) +
       statRow(i18nT('mg.sg_st_best'), o.timedBest ? o.timedBest.toFixed(1) + 's' : '—') +
       statRow(i18nT('mg.sg_st_skipped'), o.scores.skipped) +
       statRow(i18nT('mg.sg_st_streak'), o.combo) +
@@ -180,7 +180,7 @@ export function buildSideHtml(o: {
     `<div class="hint-step"><b>3</b><span>${i18nT('mg.g24_qs_3')}</span></div>` +
     `<p class="brand-hint">${i18nT('mg.g24_qs_brand')}</p></div>` +
     `<div class="panel"><h3>${i18nT('mg.g24_my_stats')}</h3>` +
-    statRow(i18nT('mg.sg_st_solved'), o.scores.solved) +
+    statRow(i18nSafe('mg.sg_st_solved'), o.scores.solved) +
     statRow(i18nT('mg.sg_st_skipped'), o.scores.skipped) +
     statRow(i18nT('mg.sg_st_streak'), o.combo) +
     '</div>'

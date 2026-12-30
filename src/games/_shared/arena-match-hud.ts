@@ -11,7 +11,7 @@
 import './arena-t6-tokens.css';
 import './arena-t6.css';
 
-import { i18nT, i18nLang, i18nDictReady, onI18nChange } from './i18n-t';
+import { i18nT, i18nSafe, i18nLang, i18nDictReady, onI18nChange } from './i18n-t';
 import { exitMatchToLobby } from './match-guard';
 import { sfxOn } from '../../shared/sfx';
 import { arenaIcon, type ArenaIconName } from './arena-t6-icons';
@@ -192,7 +192,7 @@ export function initArenaMatchHud(cfg: ArenaMatchHudConfig): void {
       const pracText = pracWrap && !pracWrap.hidden && pracTimer ? cleanStatusText(pracTimer.textContent || '') : '';
       if (pracText) parts.push(pracText);
       const solved = cleanInline(document.getElementById('stSolved')?.textContent);
-      if (solved) parts.push(`${i18nT('mg.sg_st_solved')} ${solved}`);
+      if (solved) parts.push(`${i18nSafe('mg.sg_st_solved')} ${solved}`);
     } else if (cfg.game === 'ep') {
       const t = cleanStatusText(document.getElementById('hudTime')?.textContent || '');
       if (t) parts.push(t);
