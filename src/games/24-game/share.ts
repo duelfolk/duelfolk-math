@@ -158,65 +158,385 @@ function roundRect(x: CanvasRenderingContext2D, X: number, Y: number, W: number,
   x.closePath();
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   成绩卡视觉 · 纸感改版（2026-12-31）
+   ----------------------------------------------------------------
+   站点（NumeriDuel · paper-light 皮肤）的视觉语言：
+     · 浅灰蓝「作业纸」底 #F4F5F9 + 淡靛网格线（首页 --paper-grid）
+     · 白色圆角纸卡 + 顶部 4px 橙渐变条（首页 .panel-daily::before）
+     · 墨色字 #1E1B39 / 深靛卡 #1E1B4B / 靛蓝交互色 #3730A3
+     · 琥珀 #F59E0B→#FBBF24 作为强调；站点标记橙 #EA580C（ND 双三角）
+   旧版是深午夜蓝渐变 + 电光蓝描边，与站点现在的纸感皮肤完全不同。
+   ═══════════════════════════════════════════════════════════════ */
+
+const FAM = { display: 'Space Grotesk', sans: 'Sora', mono: 'JetBrains Mono' } as const;
+
+const PAL = {
+  paper: '#F4F5F9',
+  grid: 'rgba(55,48,163,.05)',
+  gridMajor: 'rgba(55,48,163,.09)',
+  warmGlow: 'rgba(251,191,36,.20)',
+  warmGlow0: 'rgba(251,191,36,0)',
+  coolGlow: 'rgba(79,70,229,.10)',
+  coolGlow0: 'rgba(79,70,229,0)',
+  white: '#FFFFFF',
+  line: '#E3E6F0',
+  ink: '#1E1B39',
+  deep: '#1E1B4B',
+  deepTop: '#2A2569',
+  mute: '#5B6079',
+  indigo: '#3730A3',
+  indigoSoft: '#EEF0FB',
+  indigoBg: 'rgba(55,48,163,.07)',
+  indigoLine: 'rgba(55,48,163,.22)',
+  amber: '#F59E0B',
+  amber2: '#FBBF24',
+  orange: '#EA580C',
+  greenBg: 'rgba(22,163,74,.10)',
+  greenLine: 'rgba(22,163,74,.30)',
+  greenInk: '#15803D',
+  markSoft: 'rgba(255,255,255,.55)',
+  orangeShadow: 'rgba(234,88,12,.30)',
+  onDark: 'rgba(255,255,255,.64)',
+  shadow: 'rgba(30,27,57,.10)',
+  bandShadow: 'rgba(30,27,75,.25)',
+  clear: 'rgba(0,0,0,0)',
+} as const;
+
+/** 站点字体栈：西文用站点的三套 webfont，CJK 回落到系统黑体（webfont 只含拉丁子集）。 */
+function fontOf(weight: number, size: number, family: string): string {
+  return `${weight} ${size}px "${family}", "PingFang SC", "Hiragino Sans", "Microsoft YaHei", "Yu Gothic", system-ui, sans-serif`;
+}
+
+function textWidth(x: CanvasRenderingContext2D, text: string, weight: number, size: number, family: string): number {
+  x.font = fontOf(weight, size, family);
+  return x.measureText(text).width;
+}
+
+/** 单行自适应字号：从 size 往下试，直到宽度落进 maxW（下限 min）。 */
+function fitSize(
+  x: CanvasRenderingContext2D, text: string, weight: number, size: number, family: string, maxW: number, min: number,
+): number {
+  let s = size;
+  x.font = fontOf(weight, s, family);
+  while (s > min && x.measureText(text).width > maxW) {
+    s -= 1;
+    x.font = fontOf(weight, s, family);
+  }
+  return s;
+}
+
+/** 按空格折行；单个词超宽时退化为逐字硬折（CJK 长串无空格时走这条路）。 */
+function wrapLines(
+  x: CanvasRenderingContext2D, text: string, weight: number, size: number, family: string, maxW: number,
+): string[] {
+  x.font = fontOf(weight, size, family);
+  const words = text.split(/\s+/).filter((w) => w.length > 0);
+  const lines: string[] = [];
+  let cur = '';
+  const flush = (): void => {
+    if (cur) {
+      lines.push(cur);
+      cur = '';
+    }
+  };
+  for (const w of words) {
+    const cand = cur ? `${cur} ${w}` : w;
+    if (x.measureText(cand).width <= maxW) {
+      cur = cand;
+      continue;
+    }
+    flush();
+    if (x.measureText(w).width <= maxW) {
+      cur = w;
+      continue;
+    }
+    let piece = '';
+    for (const ch of Array.from(w)) {
+      if (piece && x.measureText(piece + ch).width > maxW) {
+        lines.push(piece);
+        piece = '';
+      }
+      piece += ch;
+    }
+    cur = piece;
+  }
+  flush();
+  return lines.length ? lines : [text];
+}
+
+/** 二维码排版：按模块数 mm 取整数 cell，白盒 = 码面 + 四周等宽静默区（4 模块，必要时 3 模块）。 */
+function qrLayout(mm: number): { cell: number; quiet: number; box: number } {
+  let cell = mm <= 29 ? 4 : mm >= 49 ? 2 : 3;
+  let quiet = 4 * cell;
+  let box = mm * cell + quiet * 2;
+  if (box > 156 && mm * cell + 6 * cell <= 156) {
+    quiet = 3 * cell;
+    box = mm * cell + quiet * 2;
+  }
+  if (box > 156) {
+    cell = 2;
+    quiet = 4 * cell;
+    box = mm * cell + quiet * 2;
+  }
+  return { cell, quiet, box };
+}
+
 export function renderShareCard(canvas: HTMLCanvasElement, d: ShareData, streak: number): void {
   const W = 600;
   const H = 760;
   const x = canvas.getContext('2d');
   if (!x) return;
 
-  const g = x.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, '#0f1b2e');
-  g.addColorStop(1, '#08101d');
-  x.fillStyle = g;
-  x.fillRect(0, 0, W, H);
-
-  const rg = x.createRadialGradient(W / 2, -60, 40, W / 2, 140, 560);
-  rg.addColorStop(0, 'rgba(0,102,204,.45)');
-  rg.addColorStop(1, 'rgba(0,102,204,0)');
-  x.fillStyle = rg;
-  x.fillRect(0, 0, W, H);
-
-  x.strokeStyle = 'rgba(120,180,255,.45)';
-  x.lineWidth = 3;
-  x.strokeRect(18, 18, W - 36, H - 36);
-  x.textAlign = 'center';
-
   const isComp = !!d.competition;
   const isDaily = !!d.daily;
-  const big = isComp ? `#${fmtNum(d.rank || 0)}` : `${fmtNum(d.solved)} / ${fmtNum(d.total)}`;
+  const cx = W / 2;
+
+  /* ── 1. 纸底：作业纸 + 淡靛网格 + 两处柔光（右上暖琥珀 / 左下冷靛） ── */
+  x.fillStyle = PAL.paper;
+  x.fillRect(0, 0, W, H);
+
+  const warm = x.createRadialGradient(W - 20, 0, 8, W - 20, 0, 320);
+  warm.addColorStop(0, PAL.warmGlow);
+  warm.addColorStop(1, PAL.warmGlow0);
+  x.fillStyle = warm;
+  x.fillRect(0, 0, W, H);
+
+  const cool = x.createRadialGradient(10, H, 8, 10, H, 300);
+  cool.addColorStop(0, PAL.coolGlow);
+  cool.addColorStop(1, PAL.coolGlow0);
+  x.fillStyle = cool;
+  x.fillRect(0, 0, W, H);
+
+  x.lineWidth = 1;
+  for (let i = 0; i <= W; i += 24) {
+    x.strokeStyle = i % 120 === 0 ? PAL.gridMajor : PAL.grid;
+    x.beginPath();
+    x.moveTo(i + 0.5, 0);
+    x.lineTo(i + 0.5, H);
+    x.stroke();
+  }
+  for (let j = 0; j <= H; j += 24) {
+    x.strokeStyle = j % 120 === 0 ? PAL.gridMajor : PAL.grid;
+    x.beginPath();
+    x.moveTo(0, j + 0.5);
+    x.lineTo(W, j + 0.5);
+    x.stroke();
+  }
+
+  /* ── 2. 页头：ND 橙标 + 字标 + 模式胶囊 ── */
+  const headY = 52;
+  // ND 标：与站点 favicon 同形（64 网格双三角），橙底 #EA580C 圆角 12
+  x.save();
+  x.shadowColor = PAL.orangeShadow;
+  x.shadowBlur = 10;
+  x.shadowOffsetY = 4;
+  roundRect(x, 34, headY - 21, 42, 42, 12);
+  x.fillStyle = PAL.orange;
+  x.fill();
+  x.restore();
+  x.save();
+  x.translate(34, headY - 21);
+  x.scale(42 / 64, 42 / 64);
+  x.fillStyle = PAL.white;
+  x.beginPath();
+  x.moveTo(14, 14);
+  x.lineTo(48, 14);
+  x.lineTo(14, 48);
+  x.closePath();
+  x.fill();
+  x.fillStyle = PAL.markSoft;
+  x.beginPath();
+  x.moveTo(50, 16);
+  x.lineTo(50, 50);
+  x.lineTo(16, 50);
+  x.closePath();
+  x.fill();
+  x.restore();
+
+  x.textAlign = 'left';
+  x.textBaseline = 'alphabetic';
+  x.fillStyle = PAL.ink;
+  x.font = fontOf(700, 27, FAM.display);
+  x.fillText('NumeriDuel', 88, headY + 9);
+
+  // 模式胶囊（右对齐）：每日=白底靛字；比赛=深靛底琥珀字
+  const modeText = isComp
+    ? shareText('mg.g24_canvas_comp', FB.canvasComp)
+    : shareText('mg.g24_canvas_daily', FB.canvasDaily);
+  const modeSize = fitSize(x, modeText, 600, 16, FAM.sans, 250, 13);
+  const modeW = textWidth(x, modeText, 600, modeSize, FAM.sans) + 34;
+  const modeH = 38;
+  const modeX = W - 34 - modeW;
+  x.save();
+  x.shadowColor = PAL.shadow;
+  x.shadowBlur = 8;
+  x.shadowOffsetY = 3;
+  roundRect(x, modeX, headY - modeH / 2, modeW, modeH, modeH / 2);
+  x.fillStyle = isComp ? PAL.deep : PAL.white;
+  x.fill();
+  x.restore();
+  if (!isComp) {
+    roundRect(x, modeX, headY - modeH / 2, modeW, modeH, modeH / 2);
+    x.strokeStyle = PAL.indigoLine;
+    x.lineWidth = 1.5;
+    x.stroke();
+  }
+  x.fillStyle = isComp ? PAL.amber2 : PAL.indigo;
+  x.font = fontOf(600, modeSize, FAM.sans);
+  x.textAlign = 'center';
+  x.textBaseline = 'middle';
+  x.fillText(modeText, modeX + modeW / 2, headY + 1);
+  x.textBaseline = 'alphabetic';
+
+  /* ── 3. 主成绩卡：白纸卡 + 橙渐变顶条 + 日期签 + 大数字 + 标签 + 状态胶囊 ── */
+  const PX = 34;
+  const PY = 100;
+  const PW = 532;
+  const PH = 312;
+  const PR = 24;
+
+  x.save();
+  x.shadowColor = PAL.shadow;
+  x.shadowBlur = 26;
+  x.shadowOffsetY = 10;
+  roundRect(x, PX, PY, PW, PH, PR);
+  x.fillStyle = PAL.white;
+  x.fill();
+  x.restore();
+  roundRect(x, PX, PY, PW, PH, PR);
+  x.strokeStyle = PAL.line;
+  x.lineWidth = 1.5;
+  x.stroke();
+
+  // 顶部橙条（6px，裁进圆角内；对应首页 panel-daily::before 的 4px 橙渐变）
+  x.save();
+  roundRect(x, PX, PY, PW, PH, PR);
+  x.clip();
+  const topBar = x.createLinearGradient(PX, 0, PX + PW, 0);
+  topBar.addColorStop(0, PAL.amber);
+  topBar.addColorStop(1, PAL.amber2);
+  x.fillStyle = topBar;
+  x.fillRect(PX, PY, PW, 6);
+  x.restore();
+
+  // 日期签（等宽字体，像作业纸上的日期戳）。
+  // 比赛场次的 d.key 是占位串 'Competition'（见 competition-ui.ts），不是日期，故不画。
+  if (!isComp && d.key) {
+    const kw = textWidth(x, d.key, 500, 15, FAM.mono) + 28;
+    roundRect(x, cx - kw / 2, PY + 34, kw, 30, 15);
+    x.fillStyle = PAL.indigoSoft;
+    x.fill();
+    x.fillStyle = PAL.indigo;
+    x.font = fontOf(500, 15, FAM.mono);
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.fillText(d.key, cx, PY + 50);
+    x.textBaseline = 'alphabetic';
+  }
+
+  // 大数字：比赛 = 橙色 # + 深靛名次；每日/自由 = 深靛解出数 + 灰的「/ 总数」
+  const baseY = PY + 166;
+  let gx = cx;
+  let gw = 0;
+  x.textAlign = 'left';
+  if (isComp) {
+    const mark = '#';
+    const rank = fmtNum(d.rank || 0);
+    let hs = 74;
+    let ns = 132;
+    let hw = textWidth(x, mark, 700, hs, FAM.display);
+    let nw = textWidth(x, rank, 700, ns, FAM.display);
+    const gap = 4;
+    if (hw + gap + nw > 452) {
+      const k = 452 / (hw + gap + nw);
+      hs = Math.max(36, Math.floor(hs * k));
+      ns = Math.max(60, Math.floor(ns * k));
+      hw = textWidth(x, mark, 700, hs, FAM.display);
+      nw = textWidth(x, rank, 700, ns, FAM.display);
+    }
+    gw = hw + gap + nw;
+    gx = cx - gw / 2;
+    x.fillStyle = PAL.orange;
+    x.font = fontOf(700, hs, FAM.display);
+    x.fillText(mark, gx, baseY);
+    x.fillStyle = PAL.deep;
+    x.font = fontOf(700, ns, FAM.display);
+    x.fillText(rank, gx + hw + gap, baseY);
+  } else {
+    const solved = fmtNum(d.solved);
+    const suffix = ` / ${fmtNum(d.total)}`;
+    let ns = 132;
+    let ss = 66;
+    let nw = textWidth(x, solved, 700, ns, FAM.display);
+    let sw = textWidth(x, suffix, 700, ss, FAM.display);
+    const gap = 8;
+    if (nw + gap + sw > 452) {
+      const k = 452 / (nw + gap + sw);
+      ns = Math.max(60, Math.floor(ns * k));
+      ss = Math.max(30, Math.floor(ss * k));
+      nw = textWidth(x, solved, 700, ns, FAM.display);
+      sw = textWidth(x, suffix, 700, ss, FAM.display);
+    }
+    gw = nw + gap + sw;
+    gx = cx - gw / 2;
+    x.fillStyle = PAL.deep;
+    x.font = fontOf(700, ns, FAM.display);
+    x.fillText(solved, gx, baseY);
+    x.fillStyle = PAL.mute;
+    x.font = fontOf(700, ss, FAM.display);
+    x.fillText(suffix, gx + nw + gap, baseY);
+  }
+
+  // 琥珀下划线（荧光笔划重点）
+  const underW = gw + 16;
+  const under = x.createLinearGradient(gx - 8, 0, gx - 8 + underW, 0);
+  under.addColorStop(0, PAL.amber);
+  under.addColorStop(1, PAL.amber2);
+  roundRect(x, gx - 8, baseY + 14, underW, 7, 3.5);
+  x.fillStyle = under;
+  x.fill();
+
+  // 大数字的说明标签
   const bigLabel = shareText(
     isComp ? 'mg.g24_my_rank_lbl' : 'mg.g24_solved_lbl',
     isComp ? FB.rankLbl : FB.solvedLbl,
   );
+  x.textAlign = 'center';
+  x.fillStyle = PAL.mute;
+  x.font = fontOf(600, 23, FAM.sans);
+  x.fillText(bigLabel, cx, baseY + 52);
 
-  x.fillStyle = '#BFDBFE';
-  x.font = '700 38px "Space Grotesk", system-ui, sans-serif';
-  x.fillText(shareText(
-    isComp ? 'mg.g24_canvas_comp' : 'mg.g24_canvas_daily',
-    isComp ? FB.canvasComp : FB.canvasDaily,
-  ), W / 2, 92);
-
-  x.fillStyle = 'rgba(203,213,225,.72)';
-  x.font = '500 20px "Sora", system-ui, sans-serif';
-  x.fillText(isComp
-    ? shareText('mg.g24_canvas_upto', FB.upto, { n: fmtNum(d.total) })
-    : d.key, W / 2, 126);
-
-  x.fillStyle = '#4D97E6';
-  x.font = '800 104px "Space Grotesk", system-ui, sans-serif';
-  x.fillText(big, W / 2, 268);
-
-  x.fillStyle = 'rgba(203,213,225,.85)';
-  x.font = '600 22px "Sora", system-ui, sans-serif';
-  x.fillText(bigLabel, W / 2, 304);
-
-  if (isDaily && d.success) {
-    x.fillStyle = '#34D399';
-    x.font = '700 20px "Sora", system-ui, sans-serif';
-    x.fillText(`✓ ${shareText('mg.g24_share_cleared', FB.cleared)}`, W / 2, 332);
+  // 状态胶囊：比赛 = 「最多 N 人」靛蓝浅底；每日通关 = 绿底 ✓ 通关；每日未通关不画
+  let pillText = '';
+  if (isComp) {
+    pillText = shareText('mg.g24_canvas_upto', FB.upto, { n: fmtNum(d.total) });
+  } else if (isDaily && d.success) {
+    pillText = `✓ ${shareText('mg.g24_share_cleared', FB.cleared)}`;
+  }
+  if (pillText) {
+    const green = !isComp;
+    const pw = green ? 700 : 600;
+    const ps = fitSize(x, pillText, pw, green ? 18 : 17, FAM.sans, 380, 13);
+    const tw = textWidth(x, pillText, pw, ps, FAM.sans);
+    const pilW = tw + 52;
+    const pilH = 38;
+    const pilY = 336;
+    roundRect(x, cx - pilW / 2, pilY, pilW, pilH, pilH / 2);
+    x.fillStyle = green ? PAL.greenBg : PAL.indigoBg;
+    x.fill();
+    x.strokeStyle = green ? PAL.greenLine : PAL.indigoLine;
+    x.lineWidth = 1.5;
+    x.stroke();
+    x.fillStyle = green ? PAL.greenInk : PAL.indigo;
+    x.font = fontOf(pw, ps, FAM.sans);
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.fillText(pillText, cx, pilY + pilH / 2 + 1);
+    x.textBaseline = 'alphabetic';
   }
 
-  // 单位（秒）也要本地化：中文/日文是「秒」，其余语言是「s」。
+  /* ── 4. 三格数据：白纸卡（与主卡同宽列，3 等分） ── */
   const sec = shareText('mg.g24_share_sec', FB.sec);
   const stats: [string, string][] = isComp
     ? [
@@ -229,42 +549,136 @@ export function renderShareCard(canvas: HTMLCanvasElement, d: ShareData, streak:
         [shareText('mg.g24_share_stat_avg', FB.statAvg), fmtSec(d.avg, sec)],
         [shareText('mg.g24_share_stat_best', FB.statBest), fmtSec(d.best, sec)],
       ];
-
-  const bw = (W - 80) / 3;
+  const tileY = 430;
+  const tileH = 92;
+  const tileW = 170;
+  const tileGap = 11;
   stats.forEach((s, i) => {
-    const bx = 40 + i * bw;
-    x.fillStyle = 'rgba(255,255,255,.06)';
-    roundRect(x, bx, 360, bw - 16, 86, 16);
+    const tx = 34 + i * (tileW + tileGap);
+    x.save();
+    x.shadowColor = PAL.shadow;
+    x.shadowBlur = 14;
+    x.shadowOffsetY = 4;
+    roundRect(x, tx, tileY, tileW, tileH, 18);
+    x.fillStyle = PAL.white;
     x.fill();
-    x.fillStyle = 'rgba(203,213,225,.7)';
-    x.font = '600 16px "Sora", system-ui, sans-serif';
-    x.fillText(s[0], bx + (bw - 16) / 2, 394);
-    x.fillStyle = '#BFDBFE';
-    x.font = '700 28px "Space Grotesk", system-ui, sans-serif';
-    x.fillText(s[1], bx + (bw - 16) / 2, 430);
+    x.restore();
+    roundRect(x, tx, tileY, tileW, tileH, 18);
+    x.strokeStyle = PAL.line;
+    x.lineWidth = 1.5;
+    x.stroke();
+
+    x.textAlign = 'center';
+    x.textBaseline = 'alphabetic';
+    x.fillStyle = PAL.mute;
+    x.font = fontOf(600, 15, FAM.sans);
+    x.fillText(s[0], tx + tileW / 2, tileY + 34);
+
+    const vs = fitSize(x, s[1], 700, 32, FAM.display, tileW - 22, 17);
+    x.fillStyle = PAL.deep;
+    x.font = fontOf(700, vs, FAM.display);
+    x.fillText(s[1], tx + tileW / 2, tileY + 72);
   });
 
-  x.fillStyle = '#4D97E6';
-  x.font = '700 20px "Space Grotesk", system-ui, sans-serif';
-  x.fillText(shareText('mg.g24_share_brand', FB.brand), W / 2, 545);
-  x.fillStyle = 'rgba(203,213,225,.55)';
-  x.font = '500 16px "Sora", system-ui, sans-serif';
-  x.fillText(shareText('mg.g24_share_scan_today', FB.scanToday), W / 2, 575);
+  /* ── 5. 底部深靛卡：品牌行 + 琥珀 CTA + 白盒二维码（盒 = 码面 + 四周等宽静默区） ── */
+  const BX = 34;
+  const BY = 553;
+  const BW = 532;
+  const BH = 181;
+  const BR = 24;
 
+  let qr: ReturnType<typeof qrcode> | null = null;
+  let mm = 0;
+  let cell = 3;
+  let quiet = 12;
+  let box = 147;
   try {
-    const qr = qrcode(0, 'M');
+    qr = qrcode(0, 'M');
     qr.addData(buildShareUrl(d));
     qr.make();
-    const mm = qr.getModuleCount();
-    const cell = Math.floor(116 / mm);
-    const offX = W - 44 - 116;
-    const offY = H - 44 - 116;
-    x.fillStyle = '#fff';
-    x.fillRect(offX - 7, offY - 7, 130, 130);
-    x.fillStyle = '#08101d';
-    for (let r = 0; r < mm; r++) for (let c = 0; c < mm; c++) if (qr.isDark(r, c)) x.fillRect(offX + c * cell, offY + r * cell, cell, cell);
+    mm = qr.getModuleCount();
+    const lay = qrLayout(mm);
+    cell = lay.cell;
+    quiet = lay.quiet;
+    box = lay.box;
   } catch {
-    /* 二维码失败不影响成绩卡其余部分 */
+    qr = null;
+  }
+
+  x.save();
+  x.shadowColor = PAL.bandShadow;
+  x.shadowBlur = 22;
+  x.shadowOffsetY = 10;
+  roundRect(x, BX, BY, BW, BH, BR);
+  x.fillStyle = PAL.deep;
+  x.fill();
+  x.restore();
+
+  x.save();
+  roundRect(x, BX, BY, BW, BH, BR);
+  x.clip();
+  const band = x.createLinearGradient(BX, BY, BX + BW, BY + BH);
+  band.addColorStop(0, PAL.deepTop);
+  band.addColorStop(1, PAL.deep);
+  x.fillStyle = band;
+  x.fillRect(BX, BY, BW, BH);
+  x.restore();
+
+  const boxX = BX + BW - 18 - box;
+  const boxY = BY + Math.floor((BH - box) / 2);
+  if (qr) {
+    x.save();
+    x.shadowColor = PAL.clear;
+    x.shadowBlur = 0;
+    roundRect(x, boxX, boxY, box, box, 12);
+    x.fillStyle = PAL.white;
+    x.fill();
+    x.restore();
+    const ox = boxX + quiet;
+    const oy = boxY + quiet;
+    x.fillStyle = PAL.deep;
+    for (let r = 0; r < mm; r++) {
+      for (let c = 0; c < mm; c++) {
+        if (qr.isDark(r, c)) x.fillRect(ox + c * cell, oy + r * cell, cell, cell);
+      }
+    }
+  } else {
+    x.fillStyle = PAL.onDark;
+    x.font = fontOf(500, 13, FAM.sans);
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.fillText(shareText('mg.g24_share_qr_unavailable', FB.qrUnavailable), boxX + box / 2, boxY + box / 2);
+    x.textBaseline = 'alphabetic';
+  }
+
+  // 深靛卡文案：品牌行（弱化） + CTA（琥珀粗体，自动缩字号 / 必要时折行）
+  const textX = BX + 28;
+  const textMax = boxX - textX - 22;
+  const brandTxt = shareText('mg.g24_share_brand', FB.brand);
+  const ctaTxt = shareText('mg.g24_share_scan_today', FB.scanToday);
+  const brandSize = fitSize(x, brandTxt, 500, 15, FAM.sans, textMax, 11);
+  const ctaSize = fitSize(x, ctaTxt, 700, 21, FAM.sans, textMax, 15);
+  const brandLines = wrapLines(x, brandTxt, 500, brandSize, FAM.sans, textMax);
+  const ctaLines = wrapLines(x, ctaTxt, 700, ctaSize, FAM.sans, textMax);
+  const lhBrand = Math.round(brandSize * 1.5);
+  const lhCta = Math.round(ctaSize * 1.34);
+  const gapLines = 10;
+  const blockH = brandLines.length * lhBrand + gapLines + ctaLines.length * lhCta;
+  let ty = BY + Math.floor((BH - blockH) / 2);
+  x.textAlign = 'left';
+  x.textBaseline = 'alphabetic';
+  x.fillStyle = PAL.onDark;
+  x.font = fontOf(500, brandSize, FAM.sans);
+  for (const line of brandLines) {
+    x.fillText(line, textX, ty + Math.round(lhBrand * 0.74));
+    ty += lhBrand;
+  }
+  ty += gapLines;
+  x.fillStyle = PAL.amber2;
+  x.font = fontOf(700, ctaSize, FAM.sans);
+  for (const line of ctaLines) {
+    x.fillText(line, textX, ty + Math.round(lhCta * 0.76));
+    ty += lhCta;
   }
 }
 
@@ -278,7 +692,6 @@ export function openShareOverlay(d: ShareData, streak: number): void {
   const canvas = $<HTMLCanvasElement>('shareCanvas');
   const urlInput = $<HTMLInputElement>('shareUrl');
   const title = $('shareTitle');
-  const qrImg = $<HTMLImageElement>('shareQr');
 
   if (canvas) renderShareCard(canvas, d, streak);
   const url = buildShareUrl(d);
@@ -292,7 +705,6 @@ export function openShareOverlay(d: ShareData, streak: number): void {
           : i18nT('mg.g24_res_daily')
         : i18nT('mg.g24_res_score');
   }
-  if (qrImg) renderQR(qrImg, url);
   ov.classList.add('show');
 }
 

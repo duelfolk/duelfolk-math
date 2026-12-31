@@ -23,9 +23,8 @@ body.arena .card.red {
   color: #d92d20;
 }
 
-/* 二维码必须保持白底 + 静默区，深浅色主题下都要能扫 */
-body.arena .rc-qr,
-body.arena .share-qr {
+/* 二维码必须保持白底 + 静默区，深浅色主题下都要能扫（房间邀请码用；成绩分享卡的二维码画在 Canvas 白盒里） */
+body.arena .rc-qr {
   background: #ffffff;
 }
 
