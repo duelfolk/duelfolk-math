@@ -282,6 +282,85 @@ function qrLayout(mm: number): { cell: number; quiet: number; box: number } {
   return { cell, quiet, box };
 }
 
+/* ── 深靛卡排版常量（六语共用同一套，不按语言缩字号） ──
+   QR_COL：二维码列预留宽度，取 qrLayout 的最大白盒（mm=45 → 153）。
+   文案宽度按预留列算死，二维码实际盒宽随 mm 变化时（135/147/153）断行位置也不变。 */
+const BRAND_SIZE = 15;
+const CTA_SIZE = 22;
+const QR_COL = 153;
+
+/**
+ * 均衡折行：先求最少行数，再在同为最少行的断法里挑「最宽行最窄、各行最匀称」的一种。
+ * 结尾的箭头（→ / ->）与前一个词粘连，保证箭头永远不会被单独甩到下一行。
+ * 只在整段放不下时才会拆行；单词本身超宽（无空格 CJK 长串）时回退到 wrapLines 的逐字硬折。
+ */
+function wrapBalanced(
+  x: CanvasRenderingContext2D, text: string, weight: number, size: number, family: string, maxW: number,
+): string[] {
+  x.font = fontOf(weight, size, family);
+  const raw = text.split(/\s+/).filter((w) => w.length > 0);
+  if (!raw.length) return [text];
+  const tokens: string[] = [];
+  for (const w of raw) {
+    if (tokens.length && (w === '→' || w === '->')) tokens[tokens.length - 1] += ' ' + w;
+    else tokens.push(w);
+  }
+  const n = tokens.length;
+  const wToken = (i: number): number => x.measureText(tokens[i]).width;
+  const wRange = (i: number, j: number): number => x.measureText(tokens.slice(i, j + 1).join(' ')).width;
+  if (wRange(0, n - 1) <= maxW) return [tokens.join(' ')];
+
+  // 贪心求最少行数（词序固定的最小行数贪心即最优）
+  let minLines = 1;
+  let cur = 0;
+  for (let i = 0; i < n; i++) {
+    const w = wToken(i);
+    if (w > maxW) return wrapLines(x, text, weight, size, family, maxW);
+    const add = cur === 0 ? w : cur + x.measureText(' ' + tokens[i]).width;
+    if (add > maxW) {
+      minLines += 1;
+      cur = w;
+    } else {
+      cur = add;
+    }
+  }
+
+  // 枚举断点（CTA 最多 8 个词 → 至多 2^7 种），只保留恰好 minLines 行的方案
+  let bestLines: string[] | null = null;
+  let bestScore = Number.POSITIVE_INFINITY;
+  const combos = 1 << (n - 1);
+  for (let mask = 0; mask < combos; mask++) {
+    let bits = 0;
+    for (let i = 0; i < n - 1; i++) if (mask & (1 << i)) bits++;
+    if (bits + 1 !== minLines) continue;
+    const lines: string[] = [];
+    const widths: number[] = [];
+    let start = 0;
+    let ok = true;
+    for (let i = 0; i < n; i++) {
+      if (i !== n - 1 && !(mask & (1 << i))) continue;
+      const w = wRange(start, i);
+      if (w > maxW) {
+        ok = false;
+        break;
+      }
+      lines.push(tokens.slice(start, i + 1).join(' '));
+      widths.push(w);
+      start = i + 1;
+    }
+    if (!ok) continue;
+    const mx = Math.max(...widths);
+    const mn = Math.min(...widths);
+    // 先让最宽行尽量窄，再让各行尽量等长
+    const score = mx * 4 + (mx - mn);
+    if (score < bestScore) {
+      bestScore = score;
+      bestLines = lines;
+    }
+  }
+  return bestLines || wrapLines(x, text, weight, size, family, maxW);
+}
+
 export function renderShareCard(canvas: HTMLCanvasElement, d: ShareData, streak: number): void {
   const W = 600;
   const H = 760;
@@ -651,31 +730,30 @@ export function renderShareCard(canvas: HTMLCanvasElement, d: ShareData, streak:
     x.textBaseline = 'alphabetic';
   }
 
-  // 深靛卡文案：品牌行（弱化） + CTA（琥珀粗体，自动缩字号 / 必要时折行）
+  // 深靛卡文案：品牌行（弱化） + CTA（琥珀粗体）。字号 / 列宽 / 行高六语共用一套常量，
+  // 文字列按二维码最大白盒 QR_COL 预留，实际白盒 135/147/153 变化时不改动断行位置。
   const textX = BX + 28;
-  const textMax = boxX - textX - 22;
+  const textMax = BX + BW - 18 - QR_COL - textX - 22;
   const brandTxt = shareText('mg.g24_share_brand', FB.brand);
   const ctaTxt = shareText('mg.g24_share_scan_today', FB.scanToday);
-  const brandSize = fitSize(x, brandTxt, 500, 15, FAM.sans, textMax, 11);
-  const ctaSize = fitSize(x, ctaTxt, 700, 21, FAM.sans, textMax, 15);
-  const brandLines = wrapLines(x, brandTxt, 500, brandSize, FAM.sans, textMax);
-  const ctaLines = wrapLines(x, ctaTxt, 700, ctaSize, FAM.sans, textMax);
-  const lhBrand = Math.round(brandSize * 1.5);
-  const lhCta = Math.round(ctaSize * 1.34);
-  const gapLines = 10;
+  const brandLines = wrapBalanced(x, brandTxt, 500, BRAND_SIZE, FAM.sans, textMax);
+  const ctaLines = wrapBalanced(x, ctaTxt, 700, CTA_SIZE, FAM.sans, textMax);
+  const lhBrand = Math.round(BRAND_SIZE * 1.5);
+  const lhCta = Math.round(CTA_SIZE * 1.34);
+  const gapLines = 8;
   const blockH = brandLines.length * lhBrand + gapLines + ctaLines.length * lhCta;
   let ty = BY + Math.floor((BH - blockH) / 2);
   x.textAlign = 'left';
   x.textBaseline = 'alphabetic';
   x.fillStyle = PAL.onDark;
-  x.font = fontOf(500, brandSize, FAM.sans);
+  x.font = fontOf(500, BRAND_SIZE, FAM.sans);
   for (const line of brandLines) {
     x.fillText(line, textX, ty + Math.round(lhBrand * 0.74));
     ty += lhBrand;
   }
   ty += gapLines;
   x.fillStyle = PAL.amber2;
-  x.font = fontOf(700, ctaSize, FAM.sans);
+  x.font = fontOf(700, CTA_SIZE, FAM.sans);
   for (const line of ctaLines) {
     x.fillText(line, textX, ty + Math.round(lhCta * 0.76));
     ty += lhCta;
