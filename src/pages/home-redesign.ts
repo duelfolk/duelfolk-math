@@ -283,6 +283,7 @@ function sidebarHtml(): string {
       </a>
       ${coinShop}
       ${gamesGroup}
+      <a class="nav-item" href="#" data-open-auth="login"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><label style="cursor:inherit" data-i18n="auth.login">Sign in</label></a>
       ${matrixDrawerHtml()}
       ${helpGroup}
     </nav>

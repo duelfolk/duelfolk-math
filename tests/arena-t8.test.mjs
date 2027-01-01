@@ -180,7 +180,7 @@ test('T8 N 铬层词典键无彩色 emoji 且 dictVersion=74 全站一致', () =
     }
   }
   for (const f of ['index.html', 'daily/index.html', 'me/index.html', 'games/sudoku/index.html', 'shop/index.html']) {
-    assert.ok(read(f).includes('dictVersion:74'), `${f} dictVersion 未同步到 74`);
+    assert.ok(read(f).includes('dictVersion:75'), `${f} dictVersion 未同步到 75`);
   }
   const gate = read('scripts/check-inmatch-geometry.mjs');
   assert.ok(gate.includes('GATE_COOKIE_STATES') && gate.includes("localStorage.setItem('duel_consent','granted')"));

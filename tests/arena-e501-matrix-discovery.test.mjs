@@ -68,7 +68,7 @@ test('E5-01: drawer/sidebar has Game Matrix group with three cross-site links (>
   assert.ok(!css.includes('--brand-'));
 });
 
-test('E5-01: all six-language copy keys exist in dict JSON without bumping dictVersion or theme-color', () => {
+test('E5-01: all six-language copy keys exist in dict JSON with dictVersion consistent across pages', () => {
   const cfgTitleKey = "math_home.f_family";
   for (const l of LANGS) {
     const d = JSON.parse(read('public/i18n/' + l + '.json'));
@@ -78,7 +78,7 @@ test('E5-01: all six-language copy keys exist in dict JSON without bumping dictV
     }
   }
   const html = read('index.html');
-  assert.ok(html.includes('dictVersion:74'), 'dictVersion 74 synced');
+  assert.ok(html.includes('dictVersion:75'), 'dictVersion 75 synced');
   assert.ok(html.includes('<meta name="theme-color" content="#F4F5F9"'), 'theme-color unchanged');
   const hr = read('src/pages/home-redesign.ts');
   const cardsArr = hr.match(/const HOME_CARDS: HomeCard\[\] = \[([\s\S]*?)\];/);
