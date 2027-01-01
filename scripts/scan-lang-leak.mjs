@@ -38,6 +38,8 @@ const ALLOW = {
   'mp.mp_daily_foot_home': '站点域名',
   'mp.mp_me_foot_home': '站点域名',
   'coins.quest_progress': '纯占位符格式串',
+  'auth.placeholder_email': '邮箱占位符（you@example.com 各语言同形）',
+  'auth.placeholder_forgot_email': '邮箱占位符（you@example.com 各语言同形）',
   'mg.sg_timed_status': '纯占位符格式串 + emoji',
   'ml.room_ph': '房间码占位符',
   'meta.auto.hc_黑白棋在线对战_16250': '游戏名 + Online 未翻',
