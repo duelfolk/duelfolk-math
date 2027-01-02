@@ -30,7 +30,7 @@
       reset_filters: 'Reset filters', other_cat_t: 'In the mood for something else?', games_unit: 'games',
       lobby_eyebrow: 'Math Playground · Free to play', quick_play: 'Quick play', all_modes: 'All modes below',
       lobby_float_a: 'Solo & friend modes', free_noreg_2: 'Free',
-      choose_duel: 'Choose your mode', choose_duel_sub: 'Tap a card to select a mode, then launch from the bar below.',
+      choose_duel: 'Choose your mode', choose_duel_sub: 'Tap a card to play that mode right away.',
       diff_h: 'Pick difficulty', start_cta: 'Start game', lb_title: 'Daily board & your bests',
       room_explore_t: 'Keep the streak going', room_explore_p: 'Jump into today’s five-puzzle set or print a practice sheet for offline brain training.',
       chip_solo: 'Practice · Your pace', chip_daily: 'Fixed seed · Daily board', chip_friend: 'Invite link · Room code',
@@ -64,7 +64,7 @@
       reset_filters: '重置筛选', other_cat_t: '想换个口味？', games_unit: '款游戏',
       lobby_eyebrow: '数学游乐场 · 免费畅玩', quick_play: '快速开玩', all_modes: '全部模式',
       lobby_float_a: '单人与好友模式', free_noreg_2: '免费',
-      choose_duel: '选择游戏模式', choose_duel_sub: '点击卡片选中模式，再从下方启动条开始游戏。',
+      choose_duel: '选择游戏模式', choose_duel_sub: '点击卡片立即开始该模式游戏。',
       diff_h: '选择难度', start_cta: '开始游戏', lb_title: '每日榜与你的最佳纪录',
       room_explore_t: '延续你的连击', room_explore_p: '直接挑战今日五题合集，或打印练习纸随时离线刷题。',
       chip_solo: '自由练习 · 不限速', chip_daily: '固定种子 · 每日榜', chip_friend: '邀请链接 · 房码加入',
@@ -98,7 +98,7 @@
       reset_filters: 'リセット', other_cat_t: 'ほかのジャンルも気になる？', games_unit: 'ゲーム',
       lobby_eyebrow: 'Math Playground · 無料プレイ', quick_play: 'クイックプレイ', all_modes: 'モード一覧',
       lobby_float_a: 'ソロ＆フレンド対応', free_noreg_2: '無料',
-      choose_duel: 'モードを選ぼう', choose_duel_sub: 'カードを選んで、下のバーからゲームスタート。',
+      choose_duel: 'モードを選ぼう', choose_duel_sub: 'カードをタップするとすぐにゲームが始まります。',
       diff_h: '難易度を選ぶ', start_cta: 'ゲーム開始', lb_title: 'デイリー記録とベスト',
       room_explore_t: '連続記録を伸ばそう', room_explore_p: '今日の5題セットに挑戦するか、印刷プリントでオフライン練習。',
       chip_solo: '練習 · マイペース', chip_daily: '共通問題 · 日替わり', chip_friend: '招待リンク · コード',
@@ -132,7 +132,7 @@
       reset_filters: 'Restablecer filtros', other_cat_t: '¿Ganas de otra cosa?', games_unit: 'juegos',
       lobby_eyebrow: 'Math Playground · Gratis', quick_play: 'Partida rápida', all_modes: 'Todos los modos',
       lobby_float_a: 'Modos solitario y amigos', free_noreg_2: 'Gratis',
-      choose_duel: 'Elige tu modo', choose_duel_sub: 'Toca una tarjeta para elegir y pulsa iniciar abajo.',
+      choose_duel: 'Elige tu modo', choose_duel_sub: 'Toca una tarjeta para jugar ese modo al instante.',
       diff_h: 'Elige dificultad', start_cta: 'Jugar', lb_title: 'Tabla diaria y tus récords',
       room_explore_t: 'Sigue tu racha', room_explore_p: 'Entra al reto de hoy de cinco puzzles o imprime una ficha.',
       chip_solo: 'Práctica · A tu ritmo', chip_daily: 'Semilla fija · Diario', chip_friend: 'Enlace · Código sala',
@@ -166,7 +166,7 @@
       reset_filters: 'Réinitialiser', other_cat_t: 'Envie d’autre chose ?', games_unit: 'jeux',
       lobby_eyebrow: 'Math Playground · Gratuit', quick_play: 'Partie rapide', all_modes: 'Tous les modes',
       lobby_float_a: 'Modes solo & amis', free_noreg_2: 'Gratuit',
-      choose_duel: 'Choisissez votre mode', choose_duel_sub: 'Touchez une carte pour choisir, puis lancez depuis la barre ci-dessous.',
+      choose_duel: 'Choisissez votre mode', choose_duel_sub: 'Touchez une carte pour lancer immédiatement ce mode.',
       diff_h: 'Choisir la difficulté', start_cta: 'Lancer la partie', lb_title: 'Classement du jour & records',
       room_explore_t: 'Gardez votre série', room_explore_p: 'Lancez le set du jour en cinq puzzles ou imprimez une fiche.',
       chip_solo: 'Entraînement · Libre', chip_daily: 'Grille fixe · Du jour', chip_friend: 'Lien · Code salon',
@@ -200,7 +200,7 @@
       reset_filters: 'Filter zurücksetzen', other_cat_t: 'Lust auf etwas anderes?', games_unit: 'Spiele',
       lobby_eyebrow: 'Math Playground · Gratis', quick_play: 'Schnellstart', all_modes: 'Alle Modi',
       lobby_float_a: 'Solo- & Freundesmodi', free_noreg_2: 'Gratis',
-      choose_duel: 'Wähle deinen Modus', choose_duel_sub: 'Karte antippen zum Auswählen, dann unten auf Start tippen.',
+      choose_duel: 'Wähle deinen Modus', choose_duel_sub: 'Tippe auf eine Karte, um den Modus sofort zu spielen.',
       diff_h: 'Schwierigkeit wählen', start_cta: 'Spiel starten', lb_title: 'Tageswertung & deine Bestzeiten',
       room_explore_t: 'Serie weiterführen', room_explore_p: 'Starte das heutige Fünfer-Set oder drucke ein Übungsblatt für unterwegs.',
       chip_solo: 'Training · Eigenes Tempo', chip_daily: 'Feste Aufgabe · Tagesrang', chip_friend: 'Einladung · Raumcode',
@@ -330,7 +330,7 @@
         if (card.classList.contains('is-selected')) selectedCard = card;
         card.addEventListener('click', function (e) {
           if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-          e.preventDefault();
+          // Direct entry: let the native <a class="mode-card" href="..."> navigate into the mode.
           selectCard(card);
         });
       })(cards[i]);

@@ -66,3 +66,16 @@ test('Playground cross-category labels are localized via playground-shell DICT (
     assert.ok(count >= 6, `${key} should be defined for all 6 languages, got ${count}`);
   }
 });
+
+test('Playground lobby cards keep native anchor navigation (no preventDefault) and cache-busted shell version', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { strict: assert } = await import('node:assert');
+  const shell = readFileSync('public/js/playground-shell.js', 'utf8');
+  const ts = readFileSync('scripts/playground-html.ts', 'utf8');
+  const fn = (shell.match(/function initLobbyCards\(\) \{[\s\S]*?\n  \}/) || [''])[0];
+  assert.ok(fn.includes("addEventListener('click'"), 'lobby card click handler exists');
+  assert.ok(!fn.includes('preventDefault'), 'lobby card click must not preventDefault native navigation');
+  assert.ok(ts.includes('/js/playground-shell.js?v=2'), 'TS generator references bumped /js/playground-shell.js?v=2');
+  assert.ok(!ts.includes('from the bar below'), 'stale launch-from-bar copy removed from TS');
+  assert.ok(!shell.includes('from the bar below'), 'stale launch-from-bar copy removed from shell DICT');
+});

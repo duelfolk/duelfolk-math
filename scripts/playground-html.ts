@@ -395,7 +395,7 @@ const PG_EN_FALLBACK: Record<string, string> = {
   reset_filters: 'Reset filters', other_cat_t: 'In the mood for something else?', games_unit: 'games',
   lobby_eyebrow: 'Math Playground · Free to play', quick_play: 'Quick play', all_modes: 'All modes below',
   lobby_float_a: 'Solo & friend modes', free_noreg: 'Free · No signup',
-  choose_duel: 'Choose your mode', choose_duel_sub: 'Tap a card to select a mode, then launch from the bar below.',
+  choose_duel: 'Choose your mode', choose_duel_sub: 'Tap a card to play that mode right away.',
   diff_h: 'Pick difficulty', start_cta: 'Start game', lb_title: 'Daily board & your bests',
   room_explore_t: 'Keep the streak going', room_explore_p: 'Jump into today’s five-puzzle set or print a practice sheet for offline brain training.',
   chip_solo: 'Practice · Your pace', chip_daily: 'Fixed seed · Daily board', chip_friend: 'Invite link · Room code',
@@ -625,7 +625,7 @@ const PG_ZH_HOME: Record<string, string> = {
   "lobby_float_a": "单人与好友模式",
   "free_noreg_2": "免费",
   "choose_duel": "选择游戏模式",
-  "choose_duel_sub": "点击卡片选中模式，再从下方启动条开始游戏。",
+  "choose_duel_sub": "点击卡片立即开始该模式游戏。",
   "diff_h": "选择难度",
   "start_cta": "开始游戏",
   "lb_title": "每日榜与你的最佳纪录",
@@ -1068,7 +1068,7 @@ function transformPortalBody(html: string, mode: 'home' | 'lobby' | 'content', s
     out = removeHomeEntryScript(out, ctx);
   }
 
-  let scripts = '<script src="/js/playground-shell.js?v=1" defer></script>';
+  let scripts = '<script src="/js/playground-shell.js?v=2" defer></script>';
   if (out.indexOf('lang-switcher.js') === -1) {
     scripts = '<script src="/i18n/lang-switcher.js?v=40" defer></script>\n' + scripts;
   }
@@ -1166,7 +1166,7 @@ function transformHubBody(html: string, kind: 'dh' | 'ws'): string {
   bt = setClass(bt, ((getAttr(bt, 'class') || '') + ' pg-shell pg-content pg-hub-page').trim());
   out = out.replace(bodyM[0], () => bt);
 
-  let scripts = '<script src="/js/playground-shell.js?v=1" defer></script>';
+  let scripts = '<script src="/js/playground-shell.js?v=2" defer></script>';
   if (out.indexOf('lang-switcher.js') === -1) {
     scripts = '<script src="/i18n/lang-switcher.js?v=40" defer></script>\n' + scripts;
   }
