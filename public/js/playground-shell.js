@@ -226,6 +226,14 @@
       var q = new URLSearchParams(location.search).get('lang');
       if (q) return normLang(q);
     } catch (e) {}
+    // 一旦 i18n 初始化完成，显式语言选择（如 /zh/ 内切到 English 且 skipUrl）优先于路径前缀；
+    // 初始化完成前仍回落到路径前缀（如 /zh/ 静态预渲染中文，首帧无闪烁）。
+    try {
+      if (window.i18n && window.i18n.getLang && document.documentElement.getAttribute('data-i18n-ready') === 'true') {
+        var il = window.i18n.getLang();
+        if (il) return normLang(il);
+      }
+    } catch (e) {}
     var m = /^\/(zh-hant|zh|ja|es|fr|de)(?:\/|$)/i.exec(location.pathname || '');
     if (m) return normLang(m[1]);
     try {
