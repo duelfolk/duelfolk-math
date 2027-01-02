@@ -1,0 +1,362 @@
+/* ==========================================================================
+   Math Playground — Game page candy paint (geometry & DOM untouched)
+   Scoped to body.pg-game-page (both default & html[data-theme="dark"])
+   ========================================================================== */
+@font-face {
+  font-family: "Fredoka"; font-style: normal; font-weight: 400 700; font-display: swap;
+  src: url("/fonts/fredoka-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Sora"; font-style: normal; font-weight: 400 800; font-display: swap;
+  src: url("/fonts/sora-latin.woff2") format("woff2");
+}
+
+body.pg-game-page,
+html[data-theme="dark"] body.pg-game-page {
+  --pg-ink: #002b50;
+  --pg-blue: #0074e0;
+  --pg-sky: #0074e0;
+  --pg-yellow: #ffdc00;
+  --pg-sun: #ffe169;
+  --pg-ice: #f2f8ff;
+  --pg-soft: #bfe3ff;
+  --font-display: "Fredoka", "Sora", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-sans: "Sora", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-body: "Sora", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: #f2f8ff !important;
+  color: #002b50 !important;
+  color-scheme: light;
+  font-family: var(--font-body);
+}
+body.pg-game-page *,
+html[data-theme="dark"] body.pg-game-page .pg-main,
+html[data-theme="dark"] body.pg-game-page .pg-topbar {
+  border-color: inherit;
+}
+
+/* Language switcher guard — keep native dropdown legible */
+body.pg-game-page #lang-switcher,
+html[data-theme="dark"] body.pg-game-page #lang-switcher {
+  --lsw-bg: #ffffff; --lsw-fg: #002b50; --lsw-border: #d6e6f7; --lsw-hover: #f2f8ff;
+  color: #002b50 !important;
+}
+body.pg-game-page #lang-switcher button,
+body.pg-game-page #lang-switcher select {
+  background: #ffffff !important; color: #002b50 !important; border: 2px solid #d6e6f7 !important; border-radius: 12px !important;
+}
+body.pg-game-page #lang-switcher [class*="menu"],
+body.pg-game-page #lang-switcher [class*="dropdown"],
+body.pg-game-page #lang-switcher ul {
+  background: #ffffff !important; color: #002b50 !important; border-radius: 14px !important; border: 1px solid #d6e6f7 !important;
+  box-shadow: 0 12px 30px rgba(0,43,80,.14) !important;
+}
+body.pg-game-page #lang-switcher li, body.pg-game-page #lang-switcher [role="option"] {
+  background: transparent !important; color: #002b50 !important;
+}
+body.pg-game-page #lang-switcher li:hover, body.pg-game-page #lang-switcher [role="option"]:hover { background: #f2f8ff !important; }
+
+/* Sidebar & topbar -> crisp candy chrome */
+body.pg-game-page .pg-sidebar,
+html[data-theme="dark"] body.pg-game-page .pg-sidebar {
+  background: #ffffff !important; color: #002b50 !important;
+  border-right: 0 !important; box-shadow: 4px 0 24px rgba(0,43,80,.06) !important;
+}
+body.pg-game-page .pg-topbar,
+html[data-theme="dark"] body.pg-game-page .pg-topbar {
+  background: rgba(255,255,255,.95) !important; color: #002b50 !important;
+  border-bottom: 0 !important; box-shadow: 0 4px 18px rgba(0,43,80,.07) !important; backdrop-filter: blur(10px);
+}
+body.pg-game-page .pg-sidebar .nav-item,
+body.pg-game-page .pg-sidebar a {
+  color: #002b50 !important; border-radius: 14px !important; font-weight: 700 !important;
+}
+body.pg-game-page .pg-sidebar .nav-item.active,
+body.pg-game-page .pg-sidebar .nav-item:hover {
+  background: #e6f4ff !important; color: #0074e0 !important;
+}
+body.pg-game-page .pg-topbar .logo, body.pg-game-page .pg-sidebar .logo,
+body.pg-game-page h1, body.pg-game-page h2, body.pg-game-page h3 {
+  font-family: var(--font-display) !important; color: #002b50 !important;
+}
+body.pg-game-page .icon-btn, body.pg-game-page .burger, body.pg-game-page .pg-topbar .btn {
+  background: #f2f8ff !important; color: #002b50 !important; border-radius: 12px !important; border: 0 !important;
+}
+
+/* Main play containers & panels */
+body.pg-game-page .pg-main { background: transparent !important; }
+body.pg-game-page main.g24,
+body.pg-game-page .g24,
+body.pg-game-page .ep-arena,
+html[data-theme="dark"] body.pg-game-page .g24 {
+  background: transparent !important; color: #002b50 !important;
+}
+body.pg-game-page .board,
+body.pg-game-page .panel,
+body.pg-game-page .lobby-card,
+body.pg-game-page .ep-target-card,
+body.pg-game-page .ep-strip,
+body.pg-game-page .side,
+body.pg-game-page .s9-board-wrap,
+body.pg-game-page .s4-board-wrap,
+html[data-theme="dark"] body.pg-game-page .panel {
+  background: #ffffff !important; color: #002b50 !important;
+  border-radius: 22px !important; border: 0 !important;
+  box-shadow: 0 6px 0 rgba(0,43,80,.08), 0 14px 28px rgba(0,43,80,.07) !important;
+}
+body.pg-game-page .s9-board-wrap, body.pg-game-page .s4-board-wrap { background: transparent !important; box-shadow: none !important; }
+
+/* Mode tabs */
+body.pg-game-page #tabs .tab,
+body.pg-game-page .tabs .tab,
+body.pg-game-page .ep-tab {
+  background: #ffffff !important; color: #002b50 !important; border: 0 !important;
+  border-radius: 999px !important; font-family: var(--font-display) !important; font-weight: 700 !important;
+  box-shadow: 0 3px 0 rgba(0,43,80,.08) !important;
+}
+body.pg-game-page #tabs .tab.active, body.pg-game-page #tabs .tab.on,
+body.pg-game-page .tabs .tab.active, body.pg-game-page .ep-tab.on, body.pg-game-page .ep-tab.active {
+  background: #ffdc00 !important; color: #002b50 !important; box-shadow: 0 3px 0 #d9a800 !important;
+}
+body.pg-game-page .diff-pick button, body.pg-game-page .diff-pick .chip, body.pg-game-page .ep-diff button {
+  background: #ffffff !important; color: #002b50 !important; border-radius: 999px !important; font-weight: 700 !important; border: 2px solid #d6e6f7 !important;
+}
+body.pg-game-page .diff-pick button.active, body.pg-game-page .diff-pick .chip.active, body.pg-game-page .ep-diff button.on {
+  background: #0074e0 !important; color: #ffffff !important; border-color: #0074e0 !important;
+}
+
+/* 24 Game cards & calculator pad */
+body.pg-game-page .cards .card {
+  background: #ffffff !important; color: #002b50 !important;
+  border: 3px solid #002b50 !important; border-radius: 18px !important;
+  box-shadow: 0 6px 0 #002b50 !important; font-family: var(--font-display) !important;
+}
+body.pg-game-page .cards .card.on, body.pg-game-page .cards .card.selected, body.pg-game-page .cards .card.sel {
+  background: #ffe169 !important; transform: translateY(-6px);
+}
+body.pg-game-page #pad button, body.pg-game-page .pad .cb, body.pg-game-page .op-btn, body.pg-game-page #actions button {
+  background: #ffffff !important; color: #002b50 !important; border: 0 !important;
+  border-radius: 16px !important; font-family: var(--font-display) !important; font-weight: 700 !important;
+  box-shadow: 0 4px 0 rgba(0,43,80,.16) !important;
+}
+body.pg-game-page .btn.primary, body.pg-game-page .btn-play, body.pg-game-page #enterBtn, body.pg-game-page #newBtn {
+  background: #0074e0 !important; color: #ffffff !important; border-radius: 999px !important; border: 0 !important;
+  font-family: var(--font-display) !important; font-weight: 700 !important; box-shadow: 0 4px 0 #0054a6 !important;
+}
+body.pg-game-page #hintBtn, body.pg-game-page #answerBtn, body.pg-game-page .btn.ghost {
+  background: #ffe169 !important; color: #002b50 !important; border-radius: 999px !important; border: 0 !important;
+  box-shadow: 0 4px 0 #d9a800 !important;
+}
+
+/* Sudoku cells & pads (paint only — keep grid geometry) */
+body.pg-game-page .s9-board, body.pg-game-page #s9board, body.pg-game-page .s4-board, body.pg-game-page #s4board {
+  background: #ffffff !important; border-radius: 18px; overflow: hidden;
+  box-shadow: 0 6px 0 rgba(0,43,80,.12), 0 12px 26px rgba(0,43,80,.08) !important;
+}
+body.pg-game-page .c9cell, body.pg-game-page .c4cell {
+  background: #ffffff !important; color: #0074e0 !important; font-family: var(--font-display) !important; font-weight: 700 !important;
+}
+body.pg-game-page .c9cell.given, body.pg-game-page .c4cell.given, body.pg-game-page .c9cell.fixed, body.pg-game-page .c4cell.fixed {
+  color: #002b50 !important;
+}
+body.pg-game-page .c9cell.on, body.pg-game-page .c9cell.active, body.pg-game-page .c9cell.sel,
+body.pg-game-page .c4cell.on, body.pg-game-page .c4cell.active, body.pg-game-page .c4cell.sel {
+  background: #ffe169 !important; color: #002b50 !important;
+}
+body.pg-game-page #s9pad button, body.pg-game-page #s4pad button, body.pg-game-page .n9, body.pg-game-page .n4 {
+  background: #ffffff !important; color: #002b50 !important; border: 0 !important;
+  border-radius: 16px !important; font-family: var(--font-display) !important; font-weight: 700 !important;
+  box-shadow: 0 4px 0 rgba(0,43,80,.14) !important;
+}
+body.pg-game-page #s9pad button:hover, body.pg-game-page #s4pad button:hover { background: #e6f4ff !important; }
+
+/* Equation pyramid */
+body.pg-game-page .ep-num, body.pg-game-page .ep-bn, body.pg-game-page .epc {
+  background: #ffffff !important; color: #002b50 !important;
+  border-radius: 18px !important; border: 3px solid #002b50 !important;
+  box-shadow: 0 5px 0 #002b50 !important; font-family: var(--font-display) !important;
+}
+body.pg-game-page .ep-num.on, body.pg-game-page .ep-num.active, body.pg-game-page .ep-num.sel, body.pg-game-page .epc.on {
+  background: #ffe169 !important;
+}
+body.pg-game-page .ep-slot, body.pg-game-page .ep-bt {
+  background: #e6f4ff !important; border-radius: 14px !important; color: #002b50 !important;
+}
+body.pg-game-page .ep-pk button, body.pg-game-page .ep-tool, body.pg-game-page #clearBtn, body.pg-game-page .ep-acts button {
+  background: #ffffff !important; color: #002b50 !important; border-radius: 14px !important; border: 0 !important;
+  font-family: var(--font-display) !important; font-weight: 700 !important; box-shadow: 0 4px 0 rgba(0,43,80,.14) !important;
+}
+
+/* Modals / overlays */
+body.pg-game-page .overlay:not(.pg-overlay), body.pg-game-page #overlay:not(.pg-overlay), body.pg-game-page .ep-overlay {
+  background: rgba(0,43,80,.42) !important;
+}
+body.pg-game-page #modal, body.pg-game-page .modal, body.pg-game-page .ep-modal, body.pg-game-page .leavecard {
+  background: #ffffff !important; color: #002b50 !important; border-radius: 26px !important;
+  border: 0 !important; box-shadow: 0 12px 0 rgba(0,43,80,.12), 0 24px 48px rgba(0,43,80,.22) !important;
+}
+body.pg-game-page #modal *, body.pg-game-page .modal * { color: #002b50 !important; }
+
+/* Footer on game pages */
+body.pg-game-page .pg-footer, html[data-theme="dark"] body.pg-game-page .pg-footer {
+  background: #002b50 !important; color: #dbeafe !important; border: 0 !important; border-radius: 24px 24px 0 0;
+}
+body.pg-game-page .pg-footer a, body.pg-game-page .pg-footer span { color: #dbeafe !important; }
+body.pg-game-page .pg-footer .sf-title { color: #ffffff !important; font-family: var(--font-display); }
+body.pg-game-page .toast { background: #002b50 !important; color: #ffffff !important; border-radius: 999px !important; }
+
+
+/* ==========================================================================
+   Math Playground — in-match high-specificity candy overrides (fix --arena-bg)
+   Beats html[data-arena=match] body.in-match rules from match-sound bundle
+   ========================================================================== */
+html[data-arena="match"] body.pg-game-page.in-match,
+html[data-arena="match"] body.pg-game-page,
+body.pg-game-page {
+  background-color: #eef7ff !important;
+  background-image: radial-gradient(rgba(0, 116, 224, .07) 4px, rgba(0, 116, 224, 0) 5px) !important;
+  background-size: 32px 32px !important;
+  color: #002b50 !important;
+  color-scheme: light !important;
+}
+html[data-arena="match"] body.pg-game-page.in-match .pg-main,
+html body.pg-game-page .pg-main {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+html[data-arena="match"] body.pg-game-page.in-match .pg-main > main > section.board,
+html body.pg-game-page section.board,
+body.pg-game-page .panel,
+body.pg-game-page .side .panel {
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+body.pg-game-page .ep-strip, body.pg-game-page .ep-hud-cell, body.pg-game-page .ep-bt {
+  background: #ffffff !important; color: #002b50 !important;
+  border-radius: 16px !important; box-shadow: 0 4px 0 rgba(0,43,80,.1) !important;
+}
+body.pg-game-page .ep-strip *, body.pg-game-page .ep-hud-cell * { color: #002b50 !important; }
+body.pg-game-page .ep-top, body.pg-game-page .ep-top * { color: #002b50 !important; }
+
+/* Floating top HUD pill -> white candy capsule */
+html[data-arena="match"] body.pg-game-page .arena-hud,
+body.pg-game-page .arena-hud {
+  background: rgba(255, 255, 255, .96) !important;
+  background-color: rgba(255, 255, 255, .96) !important;
+  border: 3px solid #002b50 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 5px 0 rgba(0, 43, 80, .16), 0 10px 24px rgba(0, 43, 80, .08) !important;
+  color: #002b50 !important;
+}
+body.pg-game-page .arena-hud-title, body.pg-game-page .arena-hud-title * { color: #002b50 !important; }
+body.pg-game-page .arena-hud-sub, body.pg-game-page .arena-hud-sub * { color: #0074e0 !important; }
+body.pg-game-page .arena-hud-btn {
+  background: #f2f8ff !important; color: #002b50 !important;
+  border-radius: 999px !important; border: 0 !important;
+}
+body.pg-game-page .arena-hud-btn svg { color: #002b50 !important; stroke: currentColor; }
+body.pg-game-page .arena-hud-btn:hover { background: #ffe169 !important; color: #002b50 !important; }
+body.pg-game-page .arena-hud-btn[aria-pressed="true"] { color: #0074e0 !important; }
+
+/* 24 Game playing cards (scoped to main.g24 so it matches real container) */
+html[data-arena="match"] body.pg-game-page main.g24 .card,
+body.pg-game-page main.g24 .card {
+  background: #ffffff !important; color: #002b50 !important;
+  border: 3px solid #002b50 !important; border-radius: 20px !important;
+  box-shadow: 0 6px 0 #002b50, 0 12px 24px rgba(0,43,80,.12) !important;
+  font-family: var(--font-display) !important;
+}
+body.pg-game-page main.g24 .card.red { color: #e11d48 !important; }
+body.pg-game-page main.g24 .card.red * { color: #e11d48 !important; }
+body.pg-game-page main.g24 .card.on, body.pg-game-page main.g24 .card.sel, body.pg-game-page main.g24 .card.selected {
+  background: #ffe169 !important; color: #002b50 !important;
+}
+body.pg-game-page .g24-bar .chip, body.pg-game-page .g24-bar .tab {
+  background: #ffffff !important; color: #002b50 !important; border-radius: 999px !important;
+  box-shadow: 0 3px 0 rgba(0,43,80,.12) !important;
+}
+body.pg-game-page .g24-bar .tab.active, body.pg-game-page .g24-bar .tab.on {
+  background: #ffdc00 !important; color: #002b50 !important;
+}
+
+/* Sudoku cells (4x4, 6x6, 9x9) + crisp keypad */
+body.pg-game-page .c9cell, body.pg-game-page .c6cell, body.pg-game-page .c4cell {
+  background: #ffffff !important; color: #0074e0 !important;
+  font-family: var(--font-display) !important; font-weight: 700 !important;
+}
+body.pg-game-page .c9cell.given, body.pg-game-page .c6cell.given, body.pg-game-page .c4cell.given {
+  color: #002b50 !important;
+}
+body.pg-game-page .c9cell.sel, body.pg-game-page .c9cell.on, body.pg-game-page .c9cell.active, body.pg-game-page .c9cell.hl,
+body.pg-game-page .c6cell.sel, body.pg-game-page .c6cell.on, body.pg-game-page .c6cell.active, body.pg-game-page .c6cell.hl,
+body.pg-game-page .c4cell.sel, body.pg-game-page .c4cell.on, body.pg-game-page .c4cell.active, body.pg-game-page .c4cell.hl {
+  background: #ffe169 !important; color: #002b50 !important;
+}
+body.pg-game-page .s9-board, body.pg-game-page #s9board, body.pg-game-page .s6-board, body.pg-game-page #s6board,
+body.pg-game-page .s4-board, body.pg-game-page #s4board, body.pg-game-page .c9board, body.pg-game-page .c6board {
+  border: 3px solid #002b50 !important; border-radius: 18px !important; overflow: hidden;
+  box-shadow: 0 6px 0 #002b50, 0 12px 24px rgba(0,43,80,.1) !important;
+}
+body.pg-game-page button.pk, body.pg-game-page .pk-grid button, body.pg-game-page .num-pad button {
+  background: #ffffff !important; color: #002b50 !important; border-radius: 14px !important;
+  border: 0 !important; font-family: var(--font-display) !important; font-weight: 700 !important;
+  box-shadow: 0 4px 0 rgba(0,43,80,.18) !important;
+}
+
+/* Pyramid number tiles: fix operator chip overlap */
+body.pg-game-page .ep-num, body.pg-game-page .ep-bn {
+  background: #ffffff !important; color: #002b50 !important;
+  border: 3px solid #002b50 !important; border-radius: 20px !important;
+  box-shadow: 0 6px 0 #002b50, 0 10px 20px rgba(0,43,80,.1) !important;
+  font-family: var(--font-display) !important;
+}
+body.pg-game-page .ep-num .epc, body.pg-game-page .ep-num .ep-op, body.pg-game-page .epc {
+  background: #0074e0 !important; color: #ffffff !important;
+  border: 0 !important; border-radius: 999px !important; box-shadow: none !important;
+  font-family: var(--font-display) !important;
+}
+body.pg-game-page .ep-num .epc *, body.pg-game-page .epc * { color: #ffffff !important; }
+body.pg-game-page .ep-op { color: #0074e0 !important; background: transparent !important; }
+body.pg-game-page .ep-num.on, body.pg-game-page .ep-num.sel, body.pg-game-page .ep-num.active, body.pg-game-page .ep-bn.on {
+  background: #ffe169 !important; transform: translateY(-4px);
+}
+
+/* Generic candy buttons fallback inside game panels */
+body.pg-game-page button.btn.primary { background: #0074e0 !important; color: #ffffff !important; box-shadow: 0 4px 0 #0054a6 !important; }
+body.pg-game-page button.btn.gho { background: #ffffff !important; color: #002b50 !important; box-shadow: 0 4px 0 rgba(0,43,80,.16) !important; }
+body.pg-game-page button.btn { font-family: var(--font-display) !important; font-weight: 700 !important; }
+body.pg-game-page .side, body.pg-game-page .panel { color: #002b50 !important; }
+body.pg-game-page .side h3, body.pg-game-page .side h4, body.pg-game-page .panel h3, body.pg-game-page .panel h4 { color: #002b50 !important; }
+
+
+/* ---- Pyramid wrapper reset (.epc is outer cell wrapper, not operator chip) ---- */
+body.pg-game-page .epc, body.pg-game-page .ep-num .epc {
+  background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important;
+}
+body.pg-game-page .epc .ep-num, body.pg-game-page .ep-num {
+  background: #ffffff !important; color: #002b50 !important;
+  border: 3px solid #002b50 !important; border-radius: 18px !important;
+  box-shadow: 0 5px 0 #002b50, 0 8px 16px rgba(0,43,80,.1) !important;
+}
+body.pg-game-page .ep-num * { color: #002b50 !important; }
+body.pg-game-page .epc .ep-op, body.pg-game-page .ep-op, body.pg-game-page .ep-num .ep-op {
+  background: transparent !important; color: #0074e0 !important; border: 0 !important; box-shadow: none !important;
+}
+body.pg-game-page .ep-bs { background: #ffffff !important; color: #163d66 !important; border-radius: 14px !important; padding: 6px 14px !important; box-shadow: 0 3px 0 rgba(0,43,80,.08) !important; }
+body.pg-game-page .ep-bt { background: #ffffff !important; border: 0 !important; box-shadow: 0 4px 0 rgba(0,43,80,.12) !important; }
+body.pg-game-page .ep-tools button, body.pg-game-page button.ep-tool { border-radius: 999px !important; font-family: var(--font-display) !important; font-weight: 700 !important; color: #002b50 !important; }
+body.pg-game-page .ep-tools button.ep-tool.pri, body.pg-game-page .ep-tools .ep-new, body.pg-game-page .ep-acts button.primary { background: #0074e0 !important; color: #ffffff !important; }
+
+
+/* ---- Final pyramid tile structure: .epc is the white tile card, .ep-num is inner number ---- */
+body.pg-game-page .epc {
+  background: #ffffff !important; color: #002b50 !important;
+  border: 3px solid #002b50 !important; border-radius: 20px !important;
+  box-shadow: 0 5px 0 #002b50, 0 10px 20px rgba(0,43,80,.1) !important;
+}
+body.pg-game-page .ep-num, body.pg-game-page .epc .ep-num {
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+  color: #002b50 !important; border-radius: 0 !important; font-family: var(--font-display) !important;
+}
+body.pg-game-page .epc.on, body.pg-game-page .epc.sel, body.pg-game-page .epc.active { background: #ffe169 !important; }

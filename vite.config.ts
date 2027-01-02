@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import { fileURLToPath } from 'node:url';
 import { resolve, dirname } from 'node:path';
+import { playgroundShell } from './scripts/playground-html';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -63,6 +64,7 @@ export default defineConfig({
         },
       },
     },
+    playgroundShell(),
   ],
   build: {
     outDir: 'dist',

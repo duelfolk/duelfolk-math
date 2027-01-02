@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" role="img" aria-label="Equation Pyramid">
+  <rect width="220" height="220" rx="36" fill="#7ef5d8"/>
+  <circle cx="28" cy="30" r="8" fill="#d1fae5"/><circle cx="192" cy="192" r="8" fill="#d1fae5"/>
+  <path d="M110 26l68 120H42z" fill="#a7f3d0" opacity="0.65"/>
+  <rect x="76" y="30" width="68" height="48" rx="13" fill="#ffdc00" stroke="#002b50" stroke-width="5"/>
+  <text x="110" y="65" text-anchor="middle" font-family="Fredoka, Arial, sans-serif" font-weight="700" font-size="30" fill="#002b50">24</text>
+  <rect x="32" y="88" width="66" height="46" rx="13" fill="#ffffff" stroke="#002b50" stroke-width="5"/>
+  <text x="65" y="121" text-anchor="middle" font-family="Fredoka, Arial, sans-serif" font-weight="700" font-size="27" fill="#0074e0">6</text>
+  <rect x="122" y="88" width="66" height="46" rx="13" fill="#ffffff" stroke="#002b50" stroke-width="5"/>
+  <text x="155" y="121" text-anchor="middle" font-family="Fredoka, Arial, sans-serif" font-weight="700" font-size="27" fill="#ec4899">4</text>
+  <rect x="16" y="144" width="54" height="44" rx="12" fill="#ffc7d9" stroke="#002b50" stroke-width="4.5"/>
+  <rect x="83" y="144" width="54" height="44" rx="12" fill="#ffffff" stroke="#002b50" stroke-width="4.5"/>
+  <rect x="150" y="144" width="54" height="44" rx="12" fill="#c4b5fd" stroke="#002b50" stroke-width="4.5"/>
+  <g font-family="Fredoka, Arial, sans-serif" font-weight="700" font-size="25" fill="#002b50" text-anchor="middle">
+    <text x="43" y="176">3</text><text x="110" y="176">2</text><text x="177" y="176">2</text>
+  </g>
+  <circle cx="106" cy="84" r="11" fill="#0074e0" stroke="#002b50" stroke-width="3"/>
+  <text x="106" y="90" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="17" fill="#ffffff">&#215;</text>
+  <circle cx="116" cy="138" r="11" fill="#002b50"/>
+  <text x="116" y="144" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="17" fill="#ffffff">&#215;</text>
+</svg>

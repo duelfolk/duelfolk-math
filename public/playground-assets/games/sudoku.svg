@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" role="img" aria-label="Sudoku 9x9">
+  <rect width="220" height="220" rx="36" fill="#7cc8ff"/>
+  <circle cx="26" cy="188" r="8" fill="#bfe3ff"/><circle cx="192" cy="32" r="10" fill="#bfe3ff"/>
+  <g transform="rotate(-6 110 110)">
+    <rect x="40" y="40" width="140" height="140" rx="20" fill="#ffffff" stroke="#002b50" stroke-width="6"/>
+    <rect x="43" y="43" width="44" height="44" fill="#ffe169"/>
+    <rect x="133" y="43" width="44" height="44" fill="#ffc7d9"/>
+    <rect x="43" y="133" width="44" height="44" fill="#7ef5d8"/>
+    <rect x="133" y="87" width="44" height="44" fill="#bfe3ff"/>
+    <path d="M86.5 42v136M133.5 42v136M42 86.5h136M42 133.5h136" stroke="#002b50" stroke-width="3.5"/>
+    <rect x="40" y="40" width="140" height="140" rx="20" fill="none" stroke="#002b50" stroke-width="6"/>
+    <g font-family="Fredoka, Arial, sans-serif" font-weight="700" font-size="29" fill="#002b50" text-anchor="middle">
+      <text x="65" y="76">5</text><text x="110" y="76">3</text><text x="156" y="76">8</text>
+      <text x="65" y="120">2</text><text x="110" y="120">9</text><text x="156" y="120">1</text>
+      <text x="65" y="164">7</text><text x="110" y="164">4</text><text x="156" y="164">6</text>
+    </g>
+  </g>
+</svg>

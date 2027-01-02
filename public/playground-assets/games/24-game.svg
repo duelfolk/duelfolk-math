@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" role="img" aria-label="24 Game">
+  <rect width="220" height="220" rx="36" fill="#ffe169"/>
+  <circle cx="28" cy="34" r="7" fill="#fff6c9"/><circle cx="192" cy="30" r="9" fill="#fff6c9"/><circle cx="196" cy="186" r="6" fill="#fff6c9"/>
+  <g transform="rotate(-20 76 118)">
+    <rect x="34" y="62" width="84" height="114" rx="16" fill="#7ef5d8" stroke="#002b50" stroke-width="5"/>
+    <text x="76" y="142" text-anchor="middle" font-family="Fredoka, Arial, sans-serif" font-weight="700" font-size="52" fill="#002b50">7</text>
+  </g>
+  <g transform="rotate(-5 106 108)">
+    <rect x="66" y="50" width="86" height="118" rx="16" fill="#ffffff" stroke="#002b50" stroke-width="5"/>
+    <text x="109" y="132" text-anchor="middle" font-family="Fredoka, Arial, sans-serif" font-weight="700" font-size="52" fill="#0074e0">4</text>
+  </g>
+  <g transform="rotate(12 138 116)">
+    <rect x="96" y="58" width="86" height="118" rx="16" fill="#ffc7d9" stroke="#002b50" stroke-width="5"/>
+    <text x="139" y="140" text-anchor="middle" font-family="Fredoka, Arial, sans-serif" font-weight="700" font-size="50" fill="#002b50">13</text>
+  </g>
+  <circle cx="172" cy="170" r="35" fill="#0074e0" stroke="#002b50" stroke-width="5"/>
+  <text x="172" y="180" text-anchor="middle" font-family="Fredoka, Arial, sans-serif" font-weight="700" font-size="27" fill="#ffffff">24</text>
+  <path d="M42 178l7 7 14-15" fill="none" stroke="#002b50" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
