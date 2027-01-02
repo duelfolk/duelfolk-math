@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -56,4 +57,12 @@ test('Math root 301 functions middleware semantics unchanged', () => {
   assert.equal(r2.status, 301);
   assert.equal(r2.headers.get('Location'), 'https://duelfolk.com/zh/math/');
   assert.equal(r2.headers.get('Cache-Control'), 'public, max-age=300');
+});
+
+test('Playground cross-category labels are localized via playground-shell DICT (6 langs)', () => {
+  const shell = fs.readFileSync('public/js/playground-shell.js', 'utf8');
+  for (const key of ['cat_board', 'cat_math', 'cat_memory', 'cat_quiz']) {
+    const count = shell.split(key + ':').length - 1;
+    assert.ok(count >= 6, `${key} should be defined for all 6 languages, got ${count}`);
+  }
 });

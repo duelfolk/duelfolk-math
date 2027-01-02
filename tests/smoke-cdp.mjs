@@ -13,7 +13,7 @@
  *
  * 本脚本做什么：
  *   零依赖 CDP（与 scripts/check-inmatch-geometry.mjs 同一范式，不引 playwright），
- *   对现行 home-v2 首页 + 5 个对战 lobby + daily/me/worksheets/shop 四个主页面
+ *   对现行 Playground 首页 + /zh/ 静态中文首页 + 5 个对战 lobby + daily/me/worksheets/shop 四个主页面
  *   断言关键 DOM 结构渲染成功 + 移动端首页无水平溢出。
  *
  * 不做什么（重要，避免假红）：
@@ -124,13 +124,17 @@ const DESKTOP = { w: 1440, h: 900, mobile: false };
 
 const SCENES = [
   ['首页-桌面', '/', DESKTOP, [
-    ['#home-v2 已挂载', `!!document.querySelector('#home-v2')`],
-    // 注意：index.html 的静态 SEO 骨架（.seo-shell/.ss-hero）在 SPA 挂载后会被
-    // home-redesign.ts 的 root.innerHTML 替换——断言必须针对**渲染结果**
-    // （.wall-grid 游戏墙 / .gcard 卡 / .hero h1），不能针对已被替换的静态骨架。
-    ['游戏墙 .wall-grid 渲染', `!!document.querySelector('.wall-grid')`],
-    ['游戏卡 = 5', `document.querySelectorAll('.wall-grid .gcard').length === 5`],
-    ['Hero 标题渲染', `!!document.querySelector('.hero h1') && document.querySelector('.hero h1').textContent.trim().length > 0`],
+    // Playground 重建后由 playground-html.ts 生成 <main> 并替换旧 home-v2（不再挂载 src/main.ts）
+    ['Playground 游戏目录 #pgAllGamesGrid 渲染', `!!document.querySelector('#pgAllGamesGrid')`],
+    ['Playground 游戏卡 .game-tile = 5', `document.querySelectorAll('#pgAllGamesGrid .game-tile').length === 5`],
+    ['Hero 标题渲染', `!!document.querySelector('.hero-title') && document.querySelector('.hero-title').textContent.trim().length > 0`],
+    ['无 MathDuel 品牌回退', `!document.body.innerText.includes('MathDuel')`],
+  ]],
+  ['首页-/zh/ 静态中文页', '/zh/', DESKTOP, [
+    ['canonical 指向 /zh/', `(document.querySelector('link[rel="canonical"]') || {}).href === 'https://math.duelfolk.com/zh/'`],
+    ['中文 Hero 预渲染', `/[\\u4e00-\\u9fff]/.test((document.querySelector('.hero-title') || {}).textContent || '')`],
+    ['中文页游戏卡 = 5', `document.querySelectorAll('#pgAllGamesGrid .game-tile').length === 5`],
+    ['中文页内链带 lang=zh', `Array.from(document.querySelectorAll('#pgAllGamesGrid .game-tile')).every(a => (a.getAttribute('href') || '').includes('lang=zh'))`],
   ]],
   ['首页-移动', '/', MOBILE, [
     ['无水平溢出', `document.documentElement.scrollWidth <= window.innerWidth + 1`],

@@ -2076,3 +2076,40 @@ html body.pg-shell.pg-content .ring #ringTxt { background: #ffffff !important; c
   font-weight: 800 !important;
 }
 .pg-hub-page .dcard-cta { color: #1d4ed8 !important; font-weight: 800 !important; opacity: 1 !important; }
+
+/* ---------- Playground touch-target & geometry gate alignment (44x44, no scroll-snap drift) ---------- */
+html body.pg-shell .top-pill .brand { min-height: 44px; }
+html body.pg-shell .brand-cat { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; box-sizing: border-box; }
+html body.pg-shell .top-pill .icon-btn,
+html body.pg-shell .top-pill .lang-switcher .lsw-btn,
+html[data-theme="dark"] body.pg-shell .top-pill .lang-switcher .lsw-btn {
+  width: 44px; height: 44px; min-width: 44px; min-height: 44px;
+}
+html body.pg-shell .top-pill .pg-play-cta { height: 44px; min-height: 44px; }
+html body.pg-shell .rail-btn { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+html body.pg-shell .rail { scroll-behavior: auto; scroll-snap-type: none; }
+html body.pg-shell .ftab { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+html body.pg-shell .arena-chip { min-height: 44px; }
+html body.pg-shell .search-pill input { height: 44px; min-height: 44px; }
+html body.pg-shell .crumbs a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+html body.pg-shell .pg-quick-links a { min-height: 44px; box-sizing: border-box; }
+html body.pg-shell .mm-card:nth-child(1),
+html body.pg-shell .mm-card:nth-child(4) { transform: none; }
+
+@media (max-width: 768px) {
+  html body.pg-shell .top-pill { gap: 6px; padding: 8px 8px; }
+  html body.pg-shell .top-pill .nav-actions { gap: 4px; }
+  html body.pg-shell .top-pill .brand { gap: 6px; }
+  html body.pg-shell .top-pill .brand-word { font-size: 18px; }
+}
+@media (max-width: 430px) {
+  html body.pg-shell .top-pill .brand-cat { display: none; }
+}
+
+@media (max-width: 640px) {
+  html body.pg-shell .rail {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px; overflow-x: visible; overflow-y: visible; padding: 4px 0 12px;
+  }
+  html body.pg-shell .rail-card { width: 100%; flex: none; }
+}

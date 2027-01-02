@@ -426,7 +426,7 @@ function pgNav(isHome: boolean, playHref: string): string {
         <a class="brand-cat" href="/">Math</a>
       </div>
       <div class="nav-links cat-nav">
-        <a href="https://duelfolk.com/board/"><span class="cat-nav-dot" style="background:#14b8a6"></span>Board</a><a class="is-active" aria-current="page" href="/"><span class="cat-nav-dot" style="background:#f59e0b"></span>Math</a><a href="https://duelfolk.com/memory/"><span class="cat-nav-dot" style="background:#8b5cf6"></span>Memory</a><a href="https://duelfolk.com/quiz/"><span class="cat-nav-dot" style="background:#ec4899"></span>Quiz</a>
+        <a href="https://duelfolk.com/board/"><span class="cat-nav-dot" style="background:#14b8a6"></span><span data-pg-text="cat_board" data-i18n-skip>Board</span></a><a class="is-active" aria-current="page" href="/"><span class="cat-nav-dot" style="background:#f59e0b"></span><span data-pg-text="cat_math" data-i18n-skip>Math</span></a><a href="https://duelfolk.com/memory/"><span class="cat-nav-dot" style="background:#8b5cf6"></span><span data-pg-text="cat_memory" data-i18n-skip>Memory</span></a><a href="https://duelfolk.com/quiz/"><span class="cat-nav-dot" style="background:#ec4899"></span><span data-pg-text="cat_quiz" data-i18n-skip>Quiz</span></a>
       </div>
       <div class="nav-actions">
         ${searchBtn}
@@ -562,9 +562,9 @@ function buildHomeMain(): string {
         <div class="other-cats-bar">
           <b data-pg-text="other_cat_t" data-i18n-skip>${esc(tPgEn('other_cat_t'))}</b>
           <div class="arena-links">
-            <a class="arena-chip" href="https://duelfolk.com/board/"><span class="dot" style="background:#14b8a6"></span>Board</a>
-            <a class="arena-chip" href="https://duelfolk.com/memory/"><span class="dot" style="background:#8b5cf6"></span>Memory</a>
-            <a class="arena-chip" href="https://duelfolk.com/quiz/"><span class="dot" style="background:#ec4899"></span>Quiz</a>
+            <a class="arena-chip" href="https://duelfolk.com/board/"><span class="dot" style="background:#14b8a6"></span><span data-pg-text="cat_board" data-i18n-skip>Board</span></a>
+            <a class="arena-chip" href="https://duelfolk.com/memory/"><span class="dot" style="background:#8b5cf6"></span><span data-pg-text="cat_memory" data-i18n-skip>Memory</span></a>
+            <a class="arena-chip" href="https://duelfolk.com/quiz/"><span class="dot" style="background:#ec4899"></span><span data-pg-text="cat_quiz" data-i18n-skip>Quiz</span></a>
           </div>
         </div>
       </div>
@@ -573,6 +573,7 @@ function buildHomeMain(): string {
 }
 
 const PG_ZH_HOME: Record<string, string> = {
+  cat_board: '桌游', cat_math: '数学', cat_memory: '记忆', cat_quiz: '问答',
   "home_h1_a": "数字与逻辑，",
   "home_h1_b": "越玩越上头。",
   "home_sub": "五款轻快数学与逻辑游戏装进阳光游乐场：挑战计时、完成每日谜题，或用 6 位房码和好友实时对战。",
