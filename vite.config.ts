@@ -74,6 +74,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         home: resolve(here, 'index.html'),
+        'zh-home': resolve(here, 'zh/index.html'),
         '24-game': resolve(here, 'games/24-game/index.html'),
         '24-game-lobby': resolve(here, 'games/24-game/lobby/index.html'),
         'sudoku-6x6': resolve(here, 'games/sudoku-6x6/index.html'),

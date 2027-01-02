@@ -4,6 +4,7 @@
 
   var DICT = {
     en: {
+      cat_board: 'Board', cat_math: 'Math', cat_memory: 'Memory', cat_quiz: 'Quiz',
       home_h1_a: 'Numbers. Logic.', home_h1_b: 'Pure brain candy.',
       home_sub: 'Five bright math and logic games in one sunny playground. Race the clock, solve the daily grid or challenge a friend with a 6-character room code.',
       hero_badge: '5 math games · Free in your browser',
@@ -37,6 +38,7 @@
       search_aria: 'Search math games', random_aria: 'Open a random math game'
     },
     zh: {
+      cat_board: '桌游', cat_math: '数学', cat_memory: '记忆', cat_quiz: '问答',
       home_h1_a: '数字与逻辑，', home_h1_b: '越玩越上头。',
       home_sub: '五款轻快数学与逻辑游戏装进阳光游乐场：挑战计时、完成每日谜题，或用 6 位房码和好友实时对战。',
       hero_badge: '5 款数学游戏 · 浏览器免费畅玩',
@@ -70,6 +72,7 @@
       search_aria: '搜索数学游戏', random_aria: '随机打开一款数学游戏'
     },
     ja: {
+      cat_board: 'ボードゲーム', cat_math: '数学', cat_memory: '記憶', cat_quiz: 'クイズ',
       home_h1_a: '数字と論理。', home_h1_b: 'とびっきりの快感。',
       home_sub: '5つの算数・ロジックゲームを集めたサニーなプレイグラウンド。タイムアタック、デイリー問題、6桁コードでフレンド対戦も。',
       hero_badge: '5つの数学ゲーム · ブラウザで無料',
@@ -103,6 +106,7 @@
       search_aria: 'ゲームを検索', random_aria: 'ランダムなゲームを開く'
     },
     es: {
+      cat_board: 'Juegos de mesa', cat_math: 'Matemáticas', cat_memory: 'Memoria', cat_quiz: 'Trivia',
       home_h1_a: 'Números. Lógica.', home_h1_b: 'Diversión pura.',
       home_sub: 'Cinco juegos de matemáticas y lógica en un patio luminoso. Corre contra el reloj, resuelve el reto diario o reta a un amigo con un código.',
       hero_badge: '5 juegos de mates · Gratis en tu navegador',
@@ -136,6 +140,7 @@
       search_aria: 'Buscar juegos de mates', random_aria: 'Abrir un juego al azar'
     },
     fr: {
+      cat_board: 'Jeux de société', cat_math: 'Maths', cat_memory: 'Mémoire', cat_quiz: 'Quiz',
       home_h1_a: 'Chiffres. Logique.', home_h1_b: 'Plaisir cérébral.',
       home_sub: 'Cinq jeux de maths et de logique dans un terrain de jeu lumineux. Course contre la montre, défi quotidien ou duel entre amis par code à 6 caractères.',
       hero_badge: '5 jeux de maths · Gratuit au navigateur',
@@ -169,6 +174,7 @@
       search_aria: 'Rechercher des jeux de maths', random_aria: 'Ouvrir un jeu au hasard'
     },
     de: {
+      cat_board: 'Brettspiele', cat_math: 'Mathe', cat_memory: 'Gedächtnis', cat_quiz: 'Quiz',
       home_h1_a: 'Zahlen. Logik.', home_h1_b: 'Purzucker fürs Hirn.',
       home_sub: 'Fünf helle Mathe- und Logikspiele auf einem sonnigen Spielplatz. Gegen die Uhr, beim Tagesrätsel oder im Freundschaftsduell per 6-stelligem Code.',
       hero_badge: '5 Mathe-Spiele · Kostenlos im Browser',
