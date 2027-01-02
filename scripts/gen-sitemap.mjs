@@ -48,6 +48,7 @@ function metaFor(key, urlPath) {
   };
   if (staticMeta[urlPath]) return staticMeta[urlPath];
   if (urlPath === '/') return { changefreq: 'daily', priority: '1.0' };
+  if (urlPath === '/zh/') return { changefreq: 'daily', priority: '0.9' };
   if (key === 'daily') return { changefreq: 'daily', priority: '0.9' };  // 每日五题+赛事榜每天变
   if (key === 'worksheets') return { changefreq: 'weekly', priority: '0.7' };
   if (urlPath.startsWith('/games/')) return { changefreq: 'weekly', priority: '0.9' };

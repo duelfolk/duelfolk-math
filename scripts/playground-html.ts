@@ -261,6 +261,20 @@ function enDict(): Record<string, unknown> {
   if (!enCache) enCache = JSON.parse(readFileSync(resolve(ROOT, 'public/i18n/en.json'), 'utf8'));
   return enCache!;
 }
+let zhCache: Record<string, unknown> | null = null;
+function zhDict(): Record<string, unknown> {
+  if (!zhCache) zhCache = JSON.parse(readFileSync(resolve(ROOT, 'public/i18n/zh.json'), 'utf8'));
+  return zhCache!;
+}
+function tZh(key: string): string {
+  let cur: unknown = zhDict();
+  for (const p of key.split('.')) {
+    if (cur && typeof cur === 'object' && p in (cur as Record<string, unknown>)) {
+      cur = (cur as Record<string, unknown>)[p];
+    } else return key;
+  }
+  return typeof cur === 'string' ? cur : key;
+}
 function tEn(key: string): string {
   let cur: unknown = enDict();
   for (const p of key.split('.')) {
@@ -556,6 +570,124 @@ function buildHomeMain(): string {
       </div>
     </section>
   </main>`;
+}
+
+const PG_ZH_HOME: Record<string, string> = {
+  "home_h1_a": "数字与逻辑，",
+  "home_h1_b": "越玩越上头。",
+  "home_sub": "五款轻快数学与逻辑游戏装进阳光游乐场：挑战计时、完成每日谜题，或用 6 位房码和好友实时对战。",
+  "hero_badge": "5 款数学游戏 · 浏览器免费畅玩",
+  "play_math": "开玩 24 点",
+  "browse_all": "浏览全部 5 款游戏",
+  "trust_1": "永久免费",
+  "trust_2": "无需下载注册",
+  "trust_3": "手机平板电脑都能玩",
+  "point_1": "每日谜题与连击",
+  "point_2": "6 位房码好友房",
+  "point_3": "可打印数学练习纸",
+  "free_noreg": "免费 · 免注册",
+  "rail_h2": "五种方式锻炼脑力",
+  "rail_sub": "点进游戏大厅任选模式：单人练习、每日挑战、限时冲刺与好友对战。",
+  "open_lobby": "进入大厅 →",
+  "step1_t": "选游戏与模式",
+  "step1_b": "从 24 点比拼，到 9×9 大数独和轻量 4×4 小棋盘。",
+  "step2_t": "单人解题或实时对战",
+  "step2_b": "按自己节奏慢慢算，也可以拉好友进实时房间一较高下。",
+  "step3_t": "刷新最佳成绩",
+  "step3_b": "记录每日连击、本机最佳成绩与全球每日榜排名。",
+  "hub_h2": "每日仪式与脑力健身房",
+  "hub_sub": "四个真实可用的工具，让数学手感天天在线。",
+  "hub_daily_t": "每日挑战",
+  "hub_daily_b": "五款游戏每天五组新题，保持你的连续打卡纪录。",
+  "hub_ws_t": "练习纸生成器",
+  "hub_ws_b": "一键生成 24 点、数独与等式金字塔可打印练习纸。",
+  "hub_me_t": "我的旅程",
+  "hub_me_b": "查看本机游玩日历、连击、徽章与游戏足迹。",
+  "hub_shop_t": "金币商店",
+  "hub_shop_b": "用赢得的金币兑换头像、表情反应与游戏道具。",
+  "open_hub": "打开 →",
+  "dir_title": "找到你的数学游戏",
+  "dir_sub": "每张封面都通往对应游戏大厅——五款游戏全部正式上线、完全免费。",
+  "filter_all": "全部游戏",
+  "filter_numbers": "数字与算式",
+  "filter_sudoku": "数独棋盘",
+  "filter_battle": "好友对战",
+  "search_ph": "搜索数学游戏…（如 24、数独、sudoku）",
+  "empty_t": "没有找到匹配的数学游戏",
+  "empty_p": "换个关键词试试，或重置筛选查看全部 5 款游戏。",
+  "reset_filters": "重置筛选",
+  "other_cat_t": "想换个口味？",
+  "games_unit": "款游戏",
+  "lobby_eyebrow": "数学游乐场 · 免费畅玩",
+  "quick_play": "快速开玩",
+  "all_modes": "全部模式",
+  "lobby_float_a": "单人与好友模式",
+  "free_noreg_2": "免费",
+  "choose_duel": "选择游戏模式",
+  "choose_duel_sub": "点击卡片选中模式，再从下方启动条开始游戏。",
+  "diff_h": "选择难度",
+  "start_cta": "开始游戏",
+  "lb_title": "每日榜与你的最佳纪录",
+  "room_explore_t": "延续你的连击",
+  "room_explore_p": "直接挑战今日五题合集，或打印练习纸随时离线刷题。",
+  "chip_solo": "自由练习 · 不限速",
+  "chip_daily": "固定种子 · 每日榜",
+  "chip_friend": "邀请链接 · 房码加入",
+  "chip_timed": "计时挑战 · 拼手速",
+  "chip_random": "随机匹配 · 即刻开局",
+  "chip_race": "实时竞速 · 快者胜",
+  "search_aria": "搜索数学游戏",
+  "random_aria": "随机打开一款数学游戏"
+};
+
+/**
+ * /zh/ 独立静态中文首页：在 Playground home 结构之上做构建期中文预渲染。
+ * 与运行时 public/js/playground-shell.js 的 DICT.zh、i18n zh.json 保持一致，
+ * 无 JS / 首屏 / 爬虫直接读到中文；运行时脚本加载后继续按中文接管，不会闪回英文。
+ */
+function localizeZhHome(html: string): string {
+  // 1. data-pg-text 文案与 placeholder
+  let out = html.replace(/(<([a-zA-Z0-9]+)\b[^>]*\bdata-pg-text="([^"]+)"[^>]*>)([\s\S]*?)(<\/\2>)/g,
+    (full, open: string, _tag: string, key: string, _inner: string, close: string) => {
+      const zh = PG_ZH_HOME[key];
+      return zh ? open + esc(zh) + close : full;
+    });
+  out = out.replace(/(<input\b[^>]*\bdata-pg-ph="([^"]+)"[^>]*>)/g, (m, _g, key: string) => {
+    const zh = PG_ZH_HOME[key];
+    return zh ? m.replace(/placeholder="[^"]*"/, 'placeholder="' + esc(zh) + '"') : m;
+  });
+
+  // 2. data-i18n 绑定文案（NAV_KEY、mp.play_now 等）
+  out = out.replace(/(<([a-zA-Z0-9]+)\b[^>]*\bdata-i18n="([^"]+)"[^>]*>)([\s\S]*?)(<\/\2>)/g,
+    (full, open: string, _tag: string, key: string, _inner: string, close: string) => {
+      if (open.indexOf('data-i18n-skip') !== -1) return full;
+      const zh = tZh(key);
+      return zh && zh !== key ? open + esc(zh) + close : full;
+    });
+
+  // 3. 游戏封面 alt 同步中文名
+  out = out.replace(/alt="([^"]*)"(\s+width="220")/g, (m, alt: string, tail: string) => {
+    for (const slug of SLUGS) {
+      if (alt === tEn(NAV_KEY[slug])) return 'alt="' + esc(tZh(NAV_KEY[slug])) + '"' + tail;
+    }
+    return m;
+  });
+  out = out.replace(/alt="([^"]*)"/g, (m, alt: string) => {
+    for (const slug of SLUGS) {
+      if (alt === tEn(NAV_KEY[slug])) return 'alt="' + esc(tZh(NAV_KEY[slug])) + '"';
+    }
+    return m;
+  });
+
+  // 4. 站内链接：Math 导航指回 /zh/，游戏与 Hub 链接带 ?lang=zh 保证跳转即中文
+  out = out.replace('<a class="brand-cat" href="/">Math</a>', '<a class="brand-cat" href="/zh/">Math</a>');
+  out = out.replace('<a class="is-active" aria-current="page" href="/">', '<a class="is-active" aria-current="page" href="/zh/">');
+  out = out.replace(/href="\/(games\/[^"]*|daily\/?|worksheets\/?|me\/?|shop\/?)"/g, (m, p: string) => {
+    const cleanPath = '/' + p;
+    if (/[?&]lang=/.test(cleanPath)) return m;
+    return 'href="' + cleanPath + (cleanPath.indexOf('?') !== -1 ? '&' : '?') + 'lang=zh"';
+  });
+  return out;
 }
 
 function cleanRoomBtn(outer: string, extraClass = 'btn-toy'): string {
@@ -1049,6 +1181,7 @@ export function playgroundHtmlTransform(html: string, relFilename: string, ctx?:
   if (mLobby) return transformPortalBody(html, 'lobby', mLobby[1] as Slug, ctx);
   if (/^\/games\/(24-game|sudoku|sudoku-6x6|sudoku-4x4|equation-pyramid)\/index\.html$/.test(relPath)) return transformGamePage(html);
   if (relPath === '/index.html') return transformPortalBody(html, 'home', null, ctx);
+  if (relPath === '/zh/index.html') return localizeZhHome(transformPortalBody(html, 'home', null, ctx));
   if (relPath === '/daily/index.html' || relPath === '/me/index.html' || relPath === '/shop/index.html') return transformHubBody(html, 'dh');
   if (relPath === '/worksheets/index.html') return transformHubBody(html, 'ws');
   return html;

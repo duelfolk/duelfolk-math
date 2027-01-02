@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN" data-site="numeriduel" data-build="%VITE_SHOW_BETA%">
+<head>
+  <script>window.__I18N_CONFIG__={supported:["en","zh","ja","es","fr","de"],dictVersion:75,fallback:"en"};</script>
+  <script src="/i18n/i18n.js?v=42"></script>
+  <script>(function(){try{var t=localStorage.getItem("md-theme");if(t!=="dark"&&t!=="light"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";}if(t==="dark"){document.documentElement.setAttribute("data-theme","dark");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#0E0F1E");}}catch(e){}})();</script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="NumeriDuel" />
+  <meta name="theme-color" content="#F4F5F9" />
+  <title data-i18n="math_home.seo_title">NumeriDuel · 5 款免费数学游戏 —— 免费畅玩，无需登录，无广告</title>
+  <meta name="description" content="数独推理、24 点速算、等式金字塔 —— 精选数学游戏。全球同题，无需登录，无广告，永久免费。" data-i18n-content="math_home.seo_desc" />
+  <link rel="canonical" href="https://math.duelfolk.com/zh/" />
+  <!-- PWA + favicons -->
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <!-- Open Graph / Twitter -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="NumeriDuel" />
+  <meta property="og:url" content="https://math.duelfolk.com/zh/" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:image" content="https://math.duelfolk.com/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="NumeriDuel — 5 premium math games, free forever, no login" />
+  <meta property="og:title" content="NumeriDuel · 5 款免费数学游戏 — 免费畅玩" data-i18n-content="math_home.seo_og_title" />
+  <meta property="og:description" content="Sudoku reasoning, 24-point speed math, and equation pyramids — 5 hand-picked math games. Same puzzle worldwide." data-i18n-content="math_home.seo_og_desc" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@numeriduel" />
+  <meta name="twitter:creator" content="@numeriduel" />
+  <meta name="twitter:title" content="NumeriDuel · 5 Free Math Games — Play Free" />
+  <meta name="twitter:description" content="Sudoku reasoning, 24-point speed math, and equation pyramids — 5 hand-picked math games." />
+  <meta name="twitter:image" content="https://math.duelfolk.com/og-image.png" />
+  <!-- hreflang：英文根与独立中文静态页 /zh/ 互为语言版本（x-default = en） -->
+  <link rel="alternate" hreflang="en" href="https://math.duelfolk.com/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://math.duelfolk.com/zh/" />
+  <link rel="alternate" hreflang="x-default" href="https://math.duelfolk.com/" />
+  <!-- 预加载自托管字体（同源 /fonts/，避免生产 CSP 拦截 Google Fonts） -->
+  <link rel="preload" href="/fonts/space-grotesk-latin-700.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <!-- 静态 SEO 骨架样式（无 JS / 首屏 / 爬虫可见；SPA 挂载后由 #home-v2 替换，类名 ss- 前缀零冲突） -->
+  <link rel="stylesheet" href="/home-seo.css" />
+  <!-- 结构化数据：站点身份 + 游戏清单（持久存在于 head，不受 SPA 替换影响） -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "name": "NumeriDuel",
+      "url": "https://math.duelfolk.com/",
+      "logo": "https://math.duelfolk.com/icon.svg"
+    },
+    {
+      "@type": "WebSite",
+      "name": "NumeriDuel",
+      "url": "https://math.duelfolk.com/zh/",
+      "inLanguage": "zh-CN",
+      "description": "数独推理、24 点速算、等式金字塔 —— 精选数学游戏。全球同题，无需登录，无广告，永久免费。"
+    },
+    {
+      "@type": "ItemList",
+      "name": "NumeriDuel math games",
+      "numberOfItems": 5,
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "item": {
+            "@type": "Game",
+            "name": "24 点",
+            "url": "https://math.duelfolk.com/games/24-game/lobby/",
+            "audience": {
+              "@type": "PeopleAudience",
+              "requiredMinAge": 6
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "item": {
+            "@type": "Game",
+            "name": "数独 4×4",
+            "url": "https://math.duelfolk.com/games/sudoku-4x4/lobby/",
+            "audience": {
+              "@type": "PeopleAudience",
+              "requiredMinAge": 6
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "item": {
+            "@type": "Game",
+            "name": "数独 9×9",
+            "url": "https://math.duelfolk.com/games/sudoku/lobby/",
+            "audience": {
+              "@type": "PeopleAudience",
+              "requiredMinAge": 6
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "item": {
+            "@type": "Game",
+            "name": "数独 6×6",
+            "url": "https://math.duelfolk.com/games/sudoku-6x6/lobby/",
+            "audience": {
+              "@type": "PeopleAudience",
+              "requiredMinAge": 6
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "item": {
+            "@type": "Game",
+            "name": "等式金字塔",
+            "url": "https://math.duelfolk.com/games/equation-pyramid/lobby/",
+            "audience": {
+              "@type": "PeopleAudience",
+              "requiredMinAge": 6
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)" href="/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)" href="/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3)" href="/splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)" href="/splash-750x1334.png">
+<!-- analytics-bootstrap (Phase0) -->
+<link rel="stylesheet" href="/shared/consent.css?v=ph0-1">
+<link rel="stylesheet" href="/css/consent-pill.css?v=t8-1">
+<script src="/shared/analytics.js?v=ph0-1" defer></script>
+<script src="/shared/auth-extras.js?v=1" defer></script>
+<script src="/shared/auth-modal.js?v=1" defer></script>
+<script src="/shared/sso-bridge.js?v=1" defer></script>
+</head>
+<body class="home-v2">
+  <!-- 渲染挂载点（由 src/main.ts 注入结构；其内静态骨架为无 JS / 首屏 / 爬虫可见，挂载后会被整段替换） -->
+  <div id="home-v2">
+    <div class="seo-shell">
+      <!-- 2026-12-29 批 1：静态语义化字标（无 JS / 首屏可见；JS 挂载后 #home-v2 整段替换为同源 .logo 字标） -->
+      <header class="ss-head"><a class="logo" href="https://duelfolk.com/"><svg class="mk" viewBox="0 0 64 64" width="20" height="20" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="var(--site-mark,#EA580C)"/><path d="M14 14 H48 L14 48 Z" fill="#fff"/><path d="M50 16 V50 H16 Z" fill="#fff" opacity=".55"/></svg><span>NumeriDuel</span></a></header>
+      <header class="ss-hero">
+        <h1>NumeriDuel — <em>5 款免费数学游戏</em>，浏览器直接畅玩</h1>
+        <p class="ss-sub">数独、24 点心算与等式金字塔。每天全球同一道题，免登录、无广告、永久免费。</p>
+        <a class="ss-cta" href="/games/24-game/?mode=daily">开始今日挑战</a>
+        <ul class="ss-chips">
+          <li>免登录</li>
+          <li>免费 · 无广告</li>
+          <li>隐私优先</li>
+          <li>每日同题</li>
+        </ul>
+      </header>
+      <section class="ss-games" aria-label="All games">
+        <h2>Five games, one ladder</h2>
+        <ul class="ss-grid">
+          <li><a href="/games/24-game/lobby/"><span class="ss-name">24 Game</span><span class="ss-tag">Mental math · 1v1 · daily</span></a></li>
+          <li><a href="/games/sudoku-4x4/lobby/"><span class="ss-name">Sudoku 4×4</span><span class="ss-tag">Quick logic · beginner</span></a></li>
+          <li><a href="/games/sudoku/lobby/"><span class="ss-name">Sudoku 9×9</span><span class="ss-tag">Classic · daily</span></a></li>
+          <li><a href="/games/sudoku-6x6/lobby/"><span class="ss-name">Sudoku 6×6</span><span class="ss-tag">Solo · Mid logic</span></a></li>
+          <li><a href="/games/equation-pyramid/lobby/"><span class="ss-name">Equation Pyramid</span><span class="ss-tag">Build the equation · daily</span></a></li>
+        </ul>
+      </section>
+<section class="mx-strip" data-mx-strip aria-labelledby="mxStripSeoTitle">
+    <div class="mx-head"><span class="mx-eyebrow" data-i18n="brand.explore_more">Explore More</span><h2 class="mx-title" id="mxStripSeoTitle" data-i18n="math_home.f_family">Explore the Duel family</h2></div>
+    <div class="mx-grid">
+        <a class="mx-card mx-card-board" data-mx-link="board" data-mx-source="numeriduel.com" href="https://duelfolk.com/board/" rel="noopener">
+          <span class="mx-thumb" aria-hidden="true"><img src="/assets/matrix/boardduel-poster.svg" alt="" width="96" height="120" loading="eager" decoding="async"><span class="mx-badge" style="background:#2FC4C9"></span></span>
+          <span class="mx-body"><span class="mx-name">BoardDuel</span><span class="mx-desc" data-i18n="brand.board_desc">Real-time board game battles</span><span class="mx-cta"><span data-i18n="brand.explore_more">Explore More</span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+        </a>
+        <a class="mx-card mx-card-memory" data-mx-link="memory" data-mx-source="numeriduel.com" href="https://duelfolk.com/memory/" rel="noopener">
+          <span class="mx-thumb" aria-hidden="true"><img src="/assets/matrix/memoryduel-poster.svg" alt="" width="96" height="120" loading="eager" decoding="async"><span class="mx-badge" style="background:#8B5CF6"></span></span>
+          <span class="mx-body"><span class="mx-name">MemoryDuel</span><span class="mx-desc" data-i18n="brand.memory_desc">Memory games &amp; daily mix</span><span class="mx-cta"><span data-i18n="brand.explore_more">Explore More</span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+        </a>
+        <a class="mx-card mx-card-recall" data-mx-link="recall" data-mx-source="numeriduel.com" href="https://duelfolk.com/quiz/" rel="noopener">
+          <span class="mx-thumb" aria-hidden="true"><img src="/assets/matrix/recallduel-poster.svg" alt="" width="96" height="120" loading="eager" decoding="async"><span class="mx-badge" style="background:#EC4899"></span></span>
+          <span class="mx-body"><span class="mx-name">RecallDuel</span><span class="mx-desc" data-i18n="brand.recall_desc">Knowledge quiz battles</span><span class="mx-cta"><span data-i18n="brand.explore_more">Explore More</span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+        </a>
+    </div>
+  </section>
+    </div>
+  </div>
+
+  <script>(function(){function wrap(){if(!window.i18n||!window.i18n.setLang||window.i18n.setLang.__zhSkip)return;var orig=window.i18n.setLang;var w=function(lang,opts){return orig.call(window.i18n,lang,Object.assign({},opts||{},{skipUrl:true}));};w.__zhSkip=true;window.i18n.setLang=w;}wrap();})();</script>
+  <script src="/i18n/lang-switcher.js?v=40" defer></script>
+<script src="/js/matrix-discovery.js?v=1" defer></script>
+</body>
+</html>
